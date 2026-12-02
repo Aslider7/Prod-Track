@@ -1,0 +1,3363 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ProdTrack Kilang" />
+  <meta name="description" content="Rekod harian & bulanan Cutting, Welding, Finish, Stok WIP, Reject/Resize, Target & Next Action." />
+  <title>ProdTrack Kilang v2 — Cutting, Welding, Finish &amp; WIP</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M14 46V24l12 8v-8l12 8V18h12v28H14z' fill='%23f59e0b'/%3E%3Crect x='20' y='36' width='6' height='10' rx='1' fill='%230f172a'/%3E%3Crect x='30' y='36' width='6' height='10' rx='1' fill='%230f172a'/%3E%3Crect x='40' y='26' width='6' height='20' rx='1' fill='%2310b981'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --cut: #d97706;
+      --cut-bg: rgba(217, 119, 6, 0.12);
+      --weld: #2563eb;
+      --weld-bg: rgba(37, 99, 235, 0.12);
+      --fin: #059669;
+      --fin-bg: rgba(5, 150, 105, 0.12);
+      --purple: #7c3aed;
+      --purple-bg: rgba(124, 58, 237, 0.12);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.12);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --nav-height: 66px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.2);
+      --cut: #f59e0b;
+      --cut-bg: rgba(245, 158, 11, 0.16);
+      --weld: #60a5fa;
+      --weld-bg: rgba(96, 165, 250, 0.16);
+      --fin: #34d399;
+      --fin-bg: rgba(52, 211, 153, 0.16);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.18);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.16);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.16);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: calc(var(--nav-height) + 22px);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* Main Content */
+    .main-content { padding: 12px 14px; }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0 0 10px 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .date-input-wrap { flex: 1; min-width: 0; }
+
+    .date-input, .text-input, .select-input, .textarea-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .date-input { font-weight: 700; text-align: center; }
+    .textarea-input { min-height: 82px; resize: vertical; line-height: 1.4; }
+
+    .field-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .form-row { margin-bottom: 8px; }
+
+    .btn {
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-success { background: var(--fin); border-color: var(--fin); color: #ffffff; }
+    .btn-warn { background: var(--cut); border-color: var(--cut); color: #ffffff; }
+    .btn-purple { background: var(--purple); border-color: var(--purple); color: #ffffff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+    .btn-danger-soft { background: var(--danger-bg); border-color: transparent; color: var(--danger); }
+    .btn-sm { min-height: 36px; padding: 5px 10px; font-size: 0.76rem; }
+    .btn-block { width: 100%; }
+
+    /* Sub-pills inside Daily Tab */
+    .sub-pill-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .sub-pill {
+      min-height: 44px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .sub-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .sub-view { display: none; }
+    .sub-view.active { display: block; animation: fadeIn 0.15s ease; }
+
+    /* Process Selector with Target Progress */
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .proc-btn {
+      min-height: 82px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .proc-btn .proc-label {
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .proc-btn .proc-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .proc-btn .proc-target {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .proc-mini-bar {
+      width: 100%;
+      height: 5px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .proc-mini-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .proc-btn[data-proc="cutting"] .proc-mini-fill { background: var(--cut); }
+    .proc-btn[data-proc="welding"] .proc-mini-fill { background: var(--weld); }
+    .proc-btn[data-proc="finish"] .proc-mini-fill { background: var(--fin); }
+
+    .proc-btn.active[data-proc="cutting"] { border-color: var(--cut); background: var(--cut-bg); }
+    .proc-btn.active[data-proc="cutting"] .proc-val,
+    .proc-btn.active[data-proc="cutting"] .proc-label { color: var(--cut); }
+
+    .proc-btn.active[data-proc="welding"] { border-color: var(--weld); background: var(--weld-bg); }
+    .proc-btn.active[data-proc="welding"] .proc-val,
+    .proc-btn.active[data-proc="welding"] .proc-label { color: var(--weld); }
+
+    .proc-btn.active[data-proc="finish"] { border-color: var(--fin); background: var(--fin-bg); }
+    .proc-btn.active[data-proc="finish"] .proc-val,
+    .proc-btn.active[data-proc="finish"] .proc-label { color: var(--fin); }
+
+    /* Target Banner */
+    .target-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .target-status-ok { color: var(--fin); }
+    .target-status-rem { color: var(--cut); }
+
+    /* Filter Bar */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .search-wrap { position: relative; flex: 1; min-width: 0; }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 34px 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.show { display: flex; }
+
+    .chip-toggle {
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .chip-toggle.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Item Entry Cards */
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow);
+    }
+
+    .item-card.has-value { border-left: 4px solid var(--primary); }
+    .item-card.has-value[data-active-proc="cutting"] { border-left-color: var(--cut); }
+    .item-card.has-value[data-active-proc="welding"] { border-left-color: var(--weld); }
+    .item-card.has-value[data-active-proc="finish"] { border-left-color: var(--fin); }
+    .item-card.low-stock { border-left: 4px solid var(--danger); background: linear-gradient(90deg, var(--danger-bg) 0%, var(--surface) 22%); }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .item-title-wrap { display: flex; align-items: flex-start; gap: 7px; min-width: 0; }
+
+    .item-num {
+      width: 23px;
+      height: 23px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .item-name { font-size: 0.9rem; font-weight: 700; word-break: break-word; }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-danger { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .badge-warn { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .badge-ok { background: var(--fin-bg); border-color: var(--fin); color: var(--fin); }
+    .badge-info { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    .item-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .qty-input {
+      width: 90px;
+      min-height: 44px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1.08rem;
+      font-weight: 800;
+      text-align: center;
+      font-family: inherit;
+    }
+    .qty-input:focus { outline: none; border-color: var(--primary); background: var(--surface); }
+
+    .step-group { display: flex; gap: 5px; flex: 1; justify-content: flex-end; }
+
+    .step-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex: 1;
+      max-width: 58px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+    }
+    .step-btn:active { transform: scale(0.94); background: var(--primary-soft); }
+    .step-btn.minus { color: var(--danger); }
+    .step-btn.plus { color: var(--fin); }
+
+    /* Log Lists (Reject, Raw Pipe, Tasks) */
+    .log-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      margin-bottom: 8px;
+    }
+
+    .log-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .log-item-title { font-size: 0.88rem; font-weight: 800; word-break: break-word; }
+    .log-item-meta { font-size: 0.76rem; color: var(--text-muted); line-height: 1.4; }
+    .log-item-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Calculator Result Box */
+    .calc-result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .calc-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .calc-box-label { font-size: 0.69rem; font-weight: 700; color: var(--text-muted); }
+    .calc-box-val { font-size: 1.1rem; font-weight: 800; margin-top: 2px; }
+
+    /* KPI & WIP Summary */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 6px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card.cut { border-top: 4px solid var(--cut); }
+    .kpi-card.weld { border-top: 4px solid var(--weld); }
+    .kpi-card.fin { border-top: 4px solid var(--fin); }
+    .kpi-card.danger { border-top: 4px solid var(--danger); }
+    .kpi-card.purple { border-top: 4px solid var(--purple); }
+
+    .kpi-label { font-size: 0.69rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .kpi-num { font-size: 1.25rem; font-weight: 800; margin: 2px 0; }
+    .kpi-card.cut .kpi-num { color: var(--cut); }
+    .kpi-card.weld .kpi-num { color: var(--weld); }
+    .kpi-card.fin .kpi-num { color: var(--fin); }
+    .kpi-card.danger .kpi-num { color: var(--danger); }
+    .kpi-card.purple .kpi-num { color: var(--purple); }
+
+    .wip-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .wip-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .wip-label { font-size: 0.67rem; color: var(--text-muted); font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+    .wip-val { font-size: 0.98rem; font-weight: 800; }
+
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .summary-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .summary-table th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: right;
+      padding: 9px 5px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+    }
+    .summary-table th:first-child { text-align: left; padding-left: 11px; }
+    .summary-table th:last-child { padding-right: 11px; }
+    .summary-table td {
+      padding: 10px 5px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-table td:first-child {
+      text-align: left;
+      padding-left: 11px;
+      font-weight: 600;
+      max-width: 140px;
+      word-break: break-word;
+    }
+    .summary-table td:last-child { padding-right: 11px; }
+    .summary-table tbody tr { cursor: pointer; }
+    .summary-table tbody tr:active { background: var(--primary-soft); }
+    .summary-table tbody tr:last-child td { border-bottom: none; }
+    .summary-table tfoot td { background: var(--surface-2); font-weight: 800; border-top: 2px solid var(--border); }
+
+    .col-cut { color: var(--cut); }
+    .col-weld { color: var(--weld); }
+    .col-fin { color: var(--fin); }
+    .col-danger { color: var(--danger); }
+    .col-purple { color: var(--purple); }
+
+    .table-hint {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 8px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Alert Banner in Next Tab */
+    .alert-box {
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .alert-box.danger { background: var(--danger-bg); border-color: var(--danger); }
+    .alert-box.warn { background: var(--warn-bg); border-color: var(--warn); }
+    .alert-box-title { font-size: 0.82rem; font-weight: 800; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .alert-box-list { margin: 0; padding-left: 16px; font-size: 0.78rem; }
+
+    /* Manage Lists */
+    .input-group { display: flex; gap: 8px; }
+    .manage-list { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .manage-item-name { font-size: 0.84rem; font-weight: 600; flex: 1; min-width: 0; word-break: break-word; }
+    .manage-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .settings-stack { display: flex; flex-direction: column; gap: 8px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 14px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.84rem;
+    }
+
+    /* Bottom Navigation (5 Tabs) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      height: var(--nav-height);
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .nav-item {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 4px 2px;
+    }
+
+    .nav-item.active { color: var(--primary); }
+    .nav-item svg { width: 20px; height: 20px; }
+
+    .nav-dot {
+      position: absolute;
+      top: 7px;
+      right: calc(50% - 16px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-dot.show { display: inline-flex; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.64);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    @media (min-width: 520px) { .modal-backdrop { align-items: center; } }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.15s ease; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-title { margin: 0; font-size: 0.98rem; font-weight: 800; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .day-detail-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
+    .day-detail-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 1fr 1fr auto;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      width: calc(100% - 28px);
+      max-width: 420px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      animation: fadeIn 0.18s ease;
+    }
+    [data-theme="dark"] .toast { background: #f8fafc; color: #0f172a; }
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+            <path d="M10 50V22l14 9v-9l14 9V14h16v36H10z" fill="#f59e0b"/>
+            <rect x="17" y="38" width="7" height="12" rx="1.5" fill="#0f172a"/>
+            <rect x="29" y="38" width="7" height="12" rx="1.5" fill="#0f172a"/>
+            <rect x="42" y="24" width="7" height="26" rx="1.5" fill="#10b981"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>ProdTrack Kilang v2</h1>
+          <p id="header-subtitle">Cutting, Welding, Finish, WIP &amp; Resize</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-lang" aria-label="Tukar Bahasa">BM</button>
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Tukar Tema">
+          <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- =========================================================
+           TAB 1: DAILY LOG (OUTPUT, REJECT/RESIZE, RAW PIPE, CALC)
+           ========================================================= -->
+      <section id="tab-daily" class="tab-panel active">
+        <div class="card">
+          <div class="date-bar">
+            <button type="button" class="icon-btn" id="btn-prev-day" aria-label="Previous Day">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="date-input-wrap">
+              <input type="date" id="daily-date" class="date-input" aria-label="Tarikh" />
+            </div>
+            <button type="button" class="icon-btn" id="btn-next-day" aria-label="Next Day">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-today" data-i18n="today">Hari Ini</button>
+          </div>
+        </div>
+
+        <!-- 4 Sub-views inside Daily -->
+        <div class="sub-pill-row">
+          <button type="button" class="sub-pill active" data-sub="sub-output" data-i18n="subOutput">Output Pcs</button>
+          <button type="button" class="sub-pill" data-sub="sub-reject" data-i18n="subReject">Reject/Resize</button>
+          <button type="button" class="sub-pill" data-sub="sub-raw" data-i18n="subRaw">Paip/Bent</button>
+          <button type="button" class="sub-pill" data-sub="sub-calc" data-i18n="subCalc">Kira Potong</button>
+        </div>
+
+        <!-- SUB 1A: OUTPUT PCS -->
+        <div id="sub-output" class="sub-view active">
+          <div class="process-grid" role="tablist">
+            <button type="button" class="proc-btn active" data-proc="cutting">
+              <span class="proc-label" data-i18n="cutting">Cutting</span>
+              <span class="proc-val" id="daily-sum-cutting">0</span>
+              <span class="proc-target" id="daily-tgt-cutting">/ 500 (0%)</span>
+              <div class="proc-mini-bar"><div class="proc-mini-fill" id="bar-cutting" style="width:0%"></div></div>
+            </button>
+            <button type="button" class="proc-btn" data-proc="welding">
+              <span class="proc-label" data-i18n="welding">Welding</span>
+              <span class="proc-val" id="daily-sum-welding">0</span>
+              <span class="proc-target" id="daily-tgt-welding">/ 400 (0%)</span>
+              <div class="proc-mini-bar"><div class="proc-mini-fill" id="bar-welding" style="width:0%"></div></div>
+            </button>
+            <button type="button" class="proc-btn" data-proc="finish">
+              <span class="proc-label" data-i18n="finish">Finish</span>
+              <span class="proc-val" id="daily-sum-finish">0</span>
+              <span class="proc-target" id="daily-tgt-finish">/ 350 (0%)</span>
+              <div class="proc-mini-bar"><div class="proc-mini-fill" id="bar-finish" style="width:0%"></div></div>
+            </button>
+          </div>
+
+          <!-- Active Target Status Banner -->
+          <div class="target-banner">
+            <span id="active-target-status">Baki target hari ini: 500 pcs</span>
+            <button type="button" class="btn btn-sm" id="btn-quick-edit-target" data-i18n="editTarget">Ubah Target</button>
+          </div>
+
+          <!-- Search & Filter -->
+          <div class="filter-row">
+            <div class="search-wrap">
+              <input type="text" id="daily-search" class="search-input" placeholder="Cari item (cth: C25, Ledger)..." />
+              <button type="button" class="search-clear" id="btn-clear-search" aria-label="Clear">&times;</button>
+            </div>
+            <button type="button" class="chip-toggle" id="btn-filter-filled" data-i18n="filterFilled">Ada Rekod</button>
+          </div>
+
+          <div id="daily-items-list"></div>
+
+          <div class="card" style="margin-top:12px;">
+            <button type="button" class="btn btn-primary btn-block" id="btn-copy-daily">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-i18n="copyDailyWa">Salin Laporan Harian Penuh (WhatsApp)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB 1B: REJECT & RESIZE -->
+        <div id="sub-reject" class="sub-view">
+          <div class="card">
+            <h2 class="section-title" data-i18n="addRejectTitle">Rekod Produk Reject &amp; Resize</h2>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" data-i18n="lblProc">Proses</label>
+                <select id="rej-proc" class="select-input">
+                  <option value="cutting">Cutting</option>
+                  <option value="welding">Welding</option>
+                  <option value="finish">Finish</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" data-i18n="lblOrigSize">Saiz / Item Asal</label>
+                <input type="text" id="rej-orig" class="text-input" placeholder="cth: 500mm / C25 1.0m" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" data-i18n="lblRejQty">Kuantiti Reject (pcs)</label>
+                <input type="number" inputmode="numeric" min="1" id="rej-qty" class="text-input" placeholder="cth: 3" />
+              </div>
+              <div>
+                <label class="field-label" data-i18n="lblReason">Sebab Reject</label>
+                <input type="text" id="rej-reason" class="text-input" placeholder="cth: Burr / Pendek / Kemek" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" data-i18n="lblResizeTo">Resize Ke Saiz Apa?</label>
+                <input type="text" id="rej-resize-to" class="text-input" placeholder="cth: 204.5mm (atau Scrap)" />
+              </div>
+              <div>
+                <label class="field-label" data-i18n="lblSalvageQty">Hasil Resize OK (pcs)</label>
+                <input type="number" inputmode="numeric" min="0" id="rej-salvage" class="text-input" placeholder="cth: 6" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="field-label" data-i18n="lblStatus">Status Resize</label>
+              <select id="rej-status" class="select-input">
+                <option value="pending" data-i18n="optPending">Belum Resize (Pending)</option>
+                <option value="done" data-i18n="optDone">Selesai Resize (OK)</option>
+                <option value="scrap" data-i18n="optScrap">Tidak Boleh Guna (Scrap)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-warn btn-block" id="btn-add-reject" data-i18n="btnSaveReject">Simpan Rekod Reject / Resize</button>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">
+              <span data-i18n="dailyRejectListTitle">Senarai Reject &amp; Resize Tarikh Ini</span>
+              <span class="badge" id="daily-rej-count">0</span>
+            </h2>
+            <div id="daily-reject-list"></div>
+          </div>
+        </div>
+
+        <!-- SUB 1C: RAW PIPE & BENT LOG (FEATURE A) -->
+        <div id="sub-raw" class="sub-view">
+          <div class="card">
+            <h2 class="section-title" data-i18n="rawPipeTitle">Log Bahan Mentah (Raw Pipe &amp; Bent)</h2>
+            <div class="form-row">
+              <label class="field-label" data-i18n="lblPipeSpec">Saiz Paip Mentah</label>
+              <input type="text" id="raw-spec" class="text-input" placeholder="cth: Ø48.3mm x 2.7mm x 6020mm" />
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" data-i18n="lblBundles">Bil. Bundle</label>
+                <input type="number" inputmode="numeric" min="0" id="raw-bundles" class="text-input" placeholder="cth: 15" />
+              </div>
+              <div>
+                <label class="field-label" data-i18n="lblTotalPipes">Jumlah Batang (pcs)</label>
+                <input type="number" inputmode="numeric" min="0" id="raw-pipes" class="text-input" placeholder="cth: 908" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" data-i18n="lblBentPipes">Paip Bengkok / Bent (pcs)</label>
+                <input type="number" inputmode="numeric" min="0" id="raw-bent" class="text-input" placeholder="cth: 7" />
+              </div>
+              <div>
+                <label class="field-label" data-i18n="lblNote">Catatan Ringkas</label>
+                <input type="text" id="raw-note" class="text-input" placeholder="cth: Potong 2000mm & 500mm" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="btn-add-raw" data-i18n="btnSaveRaw">Simpan Log Paip Mentah</button>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">
+              <span data-i18n="dailyRawListTitle">Rekod Paip Mentah Tarikh Ini</span>
+              <span class="badge" id="daily-raw-count">0</span>
+            </h2>
+            <div id="daily-raw-list"></div>
+          </div>
+        </div>
+
+        <!-- SUB 1D: CUT & RESIZE CALCULATOR (FEATURE B) -->
+        <div id="sub-calc" class="sub-view">
+          <div class="card">
+            <h2 class="section-title" data-i18n="calcTitle">Kalkulator Potongan &amp; Baki Resize</h2>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" data-i18n="lblRawLen">Panjang Paip Asal (mm)</label>
+                <input type="number" inputmode="decimal" id="calc-raw-len" class="text-input" value="6020" />
+              </div>
+              <div>
+                <label class="field-label" data-i18n="lblKerf">Basi Mata / Kerf (mm)</label>
+                <input type="number" inputmode="decimal" id="calc-kerf" class="text-input" value="2" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" data-i18n="lblCutLen">Panjang Potong Utama (mm)</label>
+                <input type="number" inputmode="decimal" id="calc-cut-len" class="text-input" value="2000" />
+              </div>
+              <div>
+                <label class="field-label" data-i18n="lblPipeCount">Bilangan Batang Paip</label>
+                <input type="number" inputmode="numeric" id="calc-pipe-qty" class="text-input" value="10" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="field-label" data-i18n="lblResizeLen">Saiz Resize Baki Hujung (mm, pilihan)</label>
+              <input type="number" inputmode="decimal" id="calc-resize-len" class="text-input" value="204.5" />
+            </div>
+
+            <div class="calc-result-grid">
+              <div class="calc-box">
+                <div class="calc-box-label" data-i18n="calcPerPipe">Pcs / Batang</div>
+                <div class="calc-box-val col-cut" id="res-per-pipe">0</div>
+              </div>
+              <div class="calc-box">
+                <div class="calc-box-label" data-i18n="calcTotalPcs">Jumlah Hasil Utama</div>
+                <div class="calc-box-val col-fin" id="res-total-pcs">0 pcs</div>
+              </div>
+              <div class="calc-box">
+                <div class="calc-box-label" data-i18n="calcOffcut">Baki Hujung / Batang</div>
+                <div class="calc-box-val col-weld" id="res-offcut">0 mm</div>
+              </div>
+              <div class="calc-box">
+                <div class="calc-box-label" data-i18n="calcResizeYield">Potensi Resize OK</div>
+                <div class="calc-box-val col-purple" id="res-resize-total">0 pcs</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: WIP PRODUCT STOCK (14 DEFAULT ITEMS + LOW ALERT)
+           ========================================================= -->
+      <section id="tab-wip" class="tab-panel">
+        <div class="kpi-grid">
+          <div class="kpi-card weld">
+            <div class="kpi-label" data-i18n="wipTotalItems">Jumlah Saiz WIP</div>
+            <div class="kpi-num" id="wip-kpi-count">14</div>
+          </div>
+          <div class="kpi-card fin">
+            <div class="kpi-label" data-i18n="wipTotalStock">Jumlah Stok WIP</div>
+            <div class="kpi-num" id="wip-kpi-qty">0</div>
+          </div>
+          <div class="kpi-card danger">
+            <div class="kpi-label" data-i18n="wipLowCount">Stok Rendah</div>
+            <div class="kpi-num" id="wip-kpi-low">0</div>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="search-wrap">
+            <input type="text" id="wip-search" class="search-input" placeholder="Cari saiz WIP (cth: OD48.3, 500MM)..." />
+            <button type="button" class="search-clear" id="btn-clear-wip-search" aria-label="Clear">&times;</button>
+          </div>
+          <button type="button" class="chip-toggle" id="btn-filter-wip-low" data-i18n="filterLowStock">Stok Rendah</button>
+        </div>
+
+        <div id="wip-items-list"></div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: NEXT ACTION, BELUM SIAP & SHIFT HANDOVER
+           ========================================================= -->
+      <section id="tab-next" class="tab-panel">
+        <!-- Auto Alerts -->
+        <div class="card">
+          <h2 class="section-title" data-i18n="autoAlertTitle">Amaran Automatik (Perlu Tindakan Segera)</h2>
+          <div id="auto-alerts-container"></div>
+        </div>
+
+        <!-- Custom Next Action / Belum Siap -->
+        <div class="card">
+          <h2 class="section-title" data-i18n="nextTaskTitle">Senarai Belum Siap &amp; Next Action</h2>
+          <div class="form-row">
+            <input type="text" id="task-text" class="text-input" placeholder="cth: Potong BP-OD38.0X2.7X1782MM segera..." />
+          </div>
+          <div class="form-grid">
+            <select id="task-proc" class="select-input">
+              <option value="cutting">Cutting</option>
+              <option value="welding">Welding</option>
+              <option value="finish">Finish</option>
+              <option value="wip">WIP / Resize</option>
+            </select>
+            <select id="task-prio" class="select-input">
+              <option value="high" data-i18n="prioHigh">Keutamaan Tinggi</option>
+              <option value="normal" data-i18n="prioNormal">Biasa</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-add-task" data-i18n="btnAddTask">Tambah Ke Senarai Next Action</button>
+          <div style="margin-top:12px;" id="tasks-list"></div>
+        </div>
+
+        <!-- Shift Handover Note (Feature C) -->
+        <div class="card">
+          <h2 class="section-title">
+            <span data-i18n="handoverTitle">Nota Serah Tugas / Mesin (Harian)</span>
+            <span class="badge" id="handover-date-badge"></span>
+          </h2>
+          <textarea id="handover-note" class="textarea-input" placeholder="Catat baki bundle di mesin, setting saiz terakhir, atau peringatan syif seterusnya..."></textarea>
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-success btn-block" id="btn-save-handover" data-i18n="btnSaveHandover">Simpan Nota Serah Tugas</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 4: MONTHLY SUMMARY & REPORTS
+           ========================================================= -->
+      <section id="tab-monthly" class="tab-panel">
+        <div class="card">
+          <div class="date-bar">
+            <button type="button" class="icon-btn" id="btn-prev-month" aria-label="Previous Month">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="date-input-wrap">
+              <input type="month" id="monthly-picker" class="date-input" aria-label="Bulan" />
+            </div>
+            <button type="button" class="icon-btn" id="btn-next-month" aria-label="Next Month">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card cut">
+            <div class="kpi-label" data-i18n="cutting">Cutting</div>
+            <div class="kpi-num" id="m-kpi-cut">0</div>
+          </div>
+          <div class="kpi-card weld">
+            <div class="kpi-label" data-i18n="welding">Welding</div>
+            <div class="kpi-num" id="m-kpi-weld">0</div>
+          </div>
+          <div class="kpi-card fin">
+            <div class="kpi-label" data-i18n="finish">Finish</div>
+            <div class="kpi-num" id="m-kpi-fin">0</div>
+          </div>
+        </div>
+
+        <!-- Monthly Reject & Resize KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card danger">
+            <div class="kpi-label" data-i18n="mRejTotal">Jumlah Reject</div>
+            <div class="kpi-num" id="m-kpi-rej">0</div>
+          </div>
+          <div class="kpi-card purple">
+            <div class="kpi-label" data-i18n="mSalvageTotal">Resize OK</div>
+            <div class="kpi-num" id="m-kpi-salvage">0</div>
+          </div>
+          <div class="kpi-card cut">
+            <div class="kpi-label" data-i18n="mBentTotal">Paip Bent</div>
+            <div class="kpi-num" id="m-kpi-bent">0</div>
+          </div>
+        </div>
+
+        <!-- WIP Process Flow -->
+        <div class="card">
+          <h2 class="section-title" data-i18n="wipTitle">Baki Proses (WIP Bulanan)</h2>
+          <div class="wip-grid">
+            <div class="wip-box">
+              <div class="wip-label" data-i18n="wipCutWeld">Belum Weld<br/>(Cut - Weld)</div>
+              <div class="wip-val" id="m-wip-cw">0</div>
+            </div>
+            <div class="wip-box">
+              <div class="wip-label" data-i18n="wipWeldFin">Belum Finish<br/>(Weld - Fin)</div>
+              <div class="wip-val" id="m-wip-wf">0</div>
+            </div>
+            <div class="wip-box">
+              <div class="wip-label" data-i18n="wipCutFin">Baki Penuh<br/>(Cut - Fin)</div>
+              <div class="wip-val" id="m-wip-cf">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export & Copy Buttons -->
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="btn-copy-monthly">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-i18n="copyMonthlyWa">Salin WhatsApp</span>
+          </button>
+          <button type="button" class="btn btn-success" id="btn-export-csv">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="exportCsv">Eksport CSV</span>
+          </button>
+        </div>
+
+        <!-- Breakdown Table -->
+        <div class="table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th data-i18n="thItem">Item</th>
+                <th data-i18n="thCut">Cut</th>
+                <th data-i18n="thWeld">Weld</th>
+                <th data-i18n="thFin">Fin</th>
+                <th data-i18n="thWip">Baki</th>
+              </tr>
+            </thead>
+            <tbody id="monthly-table-body"></tbody>
+            <tfoot id="monthly-table-foot"></tfoot>
+          </table>
+          <div class="table-hint" data-i18n="tapItemHint">Ketik mana-mana item untuk lihat pecahannya mengikut hari (1–31).</div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 5: SETTINGS & MANAGEMENT
+           ========================================================= -->
+      <section id="tab-settings" class="tab-panel">
+        <!-- Operator -->
+        <div class="card">
+          <h2 class="section-title" data-i18n="operatorTitle">Nama Operator / Penyelia</h2>
+          <div class="input-group">
+            <input type="text" id="operator-name" class="text-input" placeholder="Cth: Hafizul" />
+            <button type="button" class="btn btn-primary" id="btn-save-operator" data-i18n="save">Simpan</button>
+          </div>
+        </div>
+
+        <!-- Daily Targets -->
+        <div class="card">
+          <h2 class="section-title" data-i18n="targetSettingsTitle">Sasaran Harian (Target Per Day)</h2>
+          <div class="kpi-grid" style="margin-bottom:8px;">
+            <div>
+              <label class="field-label" data-i18n="cutting">Cutting</label>
+              <input type="number" inputmode="numeric" min="0" id="tgt-cut-input" class="text-input" />
+            </div>
+            <div>
+              <label class="field-label" data-i18n="welding">Welding</label>
+              <input type="number" inputmode="numeric" min="0" id="tgt-weld-input" class="text-input" />
+            </div>
+            <div>
+              <label class="field-label" data-i18n="finish">Finish</label>
+              <input type="number" inputmode="numeric" min="0" id="tgt-fin-input" class="text-input" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-save-targets" data-i18n="btnSaveTargets">Simpan Target Harian</button>
+        </div>
+
+        <!-- Manage Output Items -->
+        <div class="card">
+          <h2 class="section-title">
+            <span data-i18n="manageItemsTitle">Senarai Item Produk (13 Asal)</span>
+            <span class="badge" id="items-count-badge">13</span>
+          </h2>
+          <div class="input-group">
+            <input type="text" id="new-item-input" class="text-input" placeholder="Tambah item produk baharu..." />
+            <button type="button" class="btn btn-primary" id="btn-add-item" data-i18n="add">Tambah</button>
+          </div>
+          <div class="manage-list" id="manage-items-list"></div>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn btn-block" id="btn-restore-defaults" data-i18n="restoreDefaults">Pulih 13 Item Asal Borang</button>
+          </div>
+        </div>
+
+        <!-- Manage WIP Items -->
+        <div class="card">
+          <h2 class="section-title">
+            <span data-i18n="manageWipTitle">Senarai Item WIP (14 Asal)</span>
+            <span class="badge" id="wip-count-badge">14</span>
+          </h2>
+          <div class="form-row">
+            <input type="text" id="new-wip-name" class="text-input" placeholder="cth: BP-OD48.3X2.7X1500MM" />
+          </div>
+          <div class="form-grid">
+            <input type="number" inputmode="numeric" min="0" id="new-wip-qty" class="text-input" placeholder="Stok Awal (pcs)" />
+            <input type="number" inputmode="numeric" min="0" id="new-wip-min" class="text-input" placeholder="Paras Minimum (cth: 50)" />
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-add-wip" data-i18n="btnAddWip">Tambah Item WIP Baharu</button>
+          <div class="manage-list" id="manage-wip-list"></div>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn btn-block" id="btn-restore-wip-defaults" data-i18n="restoreWipDefaults">Pulih 14 Item WIP Asal</button>
+          </div>
+        </div>
+
+        <!-- Data & Backup -->
+        <div class="card">
+          <h2 class="section-title" data-i18n="backupTitle">Data &amp; Sandaran (Offline)</h2>
+          <div class="settings-stack">
+            <button type="button" class="btn btn-block" id="btn-load-demo" data-i18n="loadDemo">Muat Data Contoh (Untuk Cuba)</button>
+            <button type="button" class="btn btn-primary btn-block" id="btn-export-json" data-i18n="exportJson">Eksport Sandaran Data (JSON)</button>
+            <button type="button" class="btn btn-block" id="btn-import-json" data-i18n="importJson">Import Sandaran Data (JSON)</button>
+            <input type="file" id="import-file-input" class="hidden-input" accept="application/json,.json" />
+            <button type="button" class="btn btn-danger-soft btn-block" id="btn-reset-all" data-i18n="resetAll">Padam Semua Data (Reset)</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation (5 Tabs) -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-item active" data-tab="tab-daily">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span data-i18n="navDaily">Rekod</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="tab-wip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span data-i18n="navWip">WIP</span>
+          <span class="nav-dot" id="dot-wip">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="tab-next">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span data-i18n="navNext">Next</span>
+          <span class="nav-dot" id="dot-next">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="tab-monthly">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span data-i18n="navMonthly">Laporan</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="tab-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="navSettings">Tetapan</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop" id="app-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Tajuk</h3>
+        <button type="button" class="icon-btn btn-sm" id="modal-close" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==========================================================
+         1. PWA DYNAMIC MANIFEST
+         ========================================================== */
+      try {
+        const manifestData = {
+          name: 'ProdTrack Kilang v2',
+          short_name: 'ProdTrack',
+          description: 'Cutting, Welding, Finish, WIP Stock, Reject/Resize & Daily Target Tracker',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [{
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Cpath d='M36 142V70l40 26V70l40 26V48h40v94H36z' fill='%23f59e0b'/%3E%3Crect x='56' y='110' width='20' height='32' rx='4' fill='%230f172a'/%3E%3Crect x='88' y='110' width='20' height='32' rx='4' fill='%230f172a'/%3E%3Crect x='122' y='74' width='20' height='68' rx='4' fill='%2310b981'/%3E%3C/svg%3E",
+            sizes: '192x192',
+            type: 'image/svg+xml'
+          }]
+        };
+        const blob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      /* ==========================================================
+         2. CONSTANTS, DEFAULTS & I18N (BM / EN)
+         ========================================================== */
+      const STORAGE_KEY = 'prodtrack_kilang_v2_data';
+      const V1_STORAGE_KEY = 'prodtrack_kilang_v1_data';
+      const PREF_KEY = 'prodtrack_kilang_v2_prefs';
+
+      const DEFAULT_ITEMS = [
+        { id: 'item_01', name: 'C25 Basic Standard w/o Spigot' },
+        { id: 'item_02', name: 'C25 Standard 0.50m (S)' },
+        { id: 'item_03', name: 'C25 Standard 1.00m (S)' },
+        { id: 'item_04', name: 'C25 Standard 2.00m (S)' },
+        { id: 'item_05', name: 'Ledger 0.35m' },
+        { id: 'item_06', name: 'Ledger 0.50m' },
+        { id: 'item_07', name: 'U Head Stiffener' },
+        { id: 'item_08', name: 'C60 Standard 2.00m' },
+        { id: 'item_09', name: 'C60 Standard 1.00m' },
+        { id: 'item_10', name: 'C60 Standard 0.75m' },
+        { id: 'item_11', name: 'C60 Standard 0.50m' },
+        { id: 'item_12', name: 'C60 Standard 0.30m' },
+        { id: 'item_13', name: 'C60 Basic Standard' }
+      ];
+
+      const DEFAULT_WIP_ITEMS = [
+        { id: 'wip_01', name: 'BP-OD38.0X2.7X1782MM', qty: 1, minStock: 50 },
+        { id: 'wip_02', name: 'BP-OD38.0X2.7X2819MM', qty: 3, minStock: 50 },
+        { id: 'wip_03', name: 'BP-OD38.0X4.0X500MM', qty: 1, minStock: 50 },
+        { id: 'wip_04', name: 'BP-OD38.0X4.0X745MM', qty: 2448, minStock: 200 },
+        { id: 'wip_05', name: 'BP-OD48.3X2.7X1000MM', qty: 1634, minStock: 200 },
+        { id: 'wip_06', name: 'BP-OD48.3X2.7X2000MM', qty: 1857, minStock: 200 },
+        { id: 'wip_07', name: 'BP-OD48.3X2.7X500MM', qty: 9046, minStock: 500 },
+        { id: 'wip_08', name: 'BP-OD48.3X4.5X50MM', qty: 13300, minStock: 500 },
+        { id: 'wip_09', name: 'BP-OD48.3X4.5X745MM', qty: 2032, minStock: 200 },
+        { id: 'wip_10', name: 'BP-OD58.0X4.0X160MM-BLK', qty: 4162, minStock: 200 },
+        { id: 'wip_11', name: 'BP-OD60.3X3.2X150MM-BLK', qty: 995, minStock: 100 },
+        { id: 'wip_12', name: 'BP-OD60.3X3.2X2000MM-BLK', qty: 1437, minStock: 100 },
+        { id: 'wip_13', name: 'BP-OD60.3X4.5X50MM', qty: 23729, minStock: 500 },
+        { id: 'wip_14', name: 'BP-OD70.0X4.0X110MM-BLK', qty: 7159, minStock: 200 }
+      ];
+
+      const I18N = {
+        ms: {
+          subtitle: 'Cutting, Welding, Finish, WIP & Resize',
+          today: 'Hari Ini',
+          subOutput: 'Output Pcs',
+          subReject: 'Reject/Resize',
+          subRaw: 'Paip/Bent',
+          subCalc: 'Kira Potong',
+          cutting: 'Cutting',
+          welding: 'Welding',
+          finish: 'Finish',
+          finishFull: 'Finish Product',
+          editTarget: 'Ubah Target',
+          targetReached: 'Target tercapai! Lebih',
+          targetRemaining: 'Baki target hari ini:',
+          targetNotSet: 'Tiada target ditetapkan.',
+          searchPlaceholder: 'Cari item (cth: C25, Ledger)...',
+          wipSearchPlaceholder: 'Cari saiz WIP (cth: OD48.3, 500MM)...',
+          filterFilled: 'Ada Rekod',
+          filterLowStock: 'Stok Rendah',
+          mtdPrefix: 'Bln:',
+          copyDailyWa: 'Salin Laporan Harian Penuh (WhatsApp)',
+          addRejectTitle: 'Rekod Produk Reject & Resize',
+          lblProc: 'Proses',
+          lblOrigSize: 'Saiz / Item Asal',
+          lblRejQty: 'Kuantiti Reject (pcs)',
+          lblReason: 'Sebab Reject',
+          lblResizeTo: 'Resize Ke Saiz Apa?',
+          lblSalvageQty: 'Hasil Resize OK (pcs)',
+          lblStatus: 'Status Resize',
+          optPending: 'Belum Resize (Pending)',
+          optDone: 'Selesai Resize (OK)',
+          optScrap: 'Tidak Boleh Guna (Scrap)',
+          btnSaveReject: 'Simpan Rekod Reject / Resize',
+          dailyRejectListTitle: 'Senarai Reject & Resize Tarikh Ini',
+          markDone: 'Tanda Selesai',
+          markPending: 'Tanda Pending',
+          rawPipeTitle: 'Log Bahan Mentah (Raw Pipe & Bent)',
+          lblPipeSpec: 'Saiz Paip Mentah',
+          lblBundles: 'Bil. Bundle',
+          lblTotalPipes: 'Jumlah Batang (pcs)',
+          lblBentPipes: 'Paip Bengkok / Bent (pcs)',
+          lblNote: 'Catatan Ringkas',
+          btnSaveRaw: 'Simpan Log Paip Mentah',
+          dailyRawListTitle: 'Rekod Paip Mentah Tarikh Ini',
+          calcTitle: 'Kalkulator Potongan & Baki Resize',
+          lblRawLen: 'Panjang Paip Asal (mm)',
+          lblKerf: 'Basi Mata / Kerf (mm)',
+          lblCutLen: 'Panjang Potong Utama (mm)',
+          lblPipeCount: 'Bilangan Batang Paip',
+          lblResizeLen: 'Saiz Resize Baki Hujung (mm, pilihan)',
+          calcPerPipe: 'Pcs / Batang',
+          calcTotalPcs: 'Jumlah Hasil Utama',
+          calcOffcut: 'Baki Hujung / Batang',
+          calcResizeYield: 'Potensi Resize OK',
+          wipTotalItems: 'Jumlah Saiz WIP',
+          wipTotalStock: 'Jumlah Stok WIP',
+          wipLowCount: 'Stok Rendah',
+          lowStockBadge: 'STOK RENDAH',
+          minLabel: 'Min:',
+          autoAlertTitle: 'Amaran Automatik (Perlu Tindakan Segera)',
+          alertLowWipTitle: 'Stok WIP Rendah (Perlu Potong Segera)',
+          alertPendingRejTitle: 'Produk Reject Belum Resize',
+          alertAllClear: 'Semua terkawal! Tiada stok WIP kritikal atau reject tertunggak.',
+          nextTaskTitle: 'Senarai Belum Siap & Next Action',
+          prioHigh: 'Keutamaan Tinggi',
+          prioNormal: 'Biasa',
+          btnAddTask: 'Tambah Ke Senarai Next Action',
+          taskStatusTodo: 'Belum Mula',
+          taskStatusDoing: 'Sedang Buat',
+          taskStatusDone: 'Siap',
+          handoverTitle: 'Nota Serah Tugas / Mesin (Harian)',
+          btnSaveHandover: 'Simpan Nota Serah Tugas',
+          mRejTotal: 'Jumlah Reject',
+          mSalvageTotal: 'Resize OK',
+          mBentTotal: 'Paip Bent',
+          wipTitle: 'Baki Proses (WIP Bulanan)',
+          wipCutWeld: 'Belum Weld<br/>(Cut - Weld)',
+          wipWeldFin: 'Belum Finish<br/>(Weld - Fin)',
+          wipCutFin: 'Baki Penuh<br/>(Cut - Fin)',
+          copyMonthlyWa: 'Salin WhatsApp',
+          exportCsv: 'Eksport CSV',
+          thItem: 'Item',
+          thCut: 'Cut',
+          thWeld: 'Weld',
+          thFin: 'Fin',
+          thWip: 'Baki',
+          totalRow: 'JUMLAH',
+          tapItemHint: 'Ketik mana-mana item untuk lihat pecahannya mengikut hari (1–31).',
+          operatorTitle: 'Nama Operator / Penyelia',
+          targetSettingsTitle: 'Sasaran Harian (Target Per Day)',
+          btnSaveTargets: 'Simpan Target Harian',
+          save: 'Simpan',
+          manageItemsTitle: 'Senarai Item Produk (13 Asal)',
+          add: 'Tambah',
+          edit: 'Ubah',
+          del: 'Padam',
+          restoreDefaults: 'Pulih 13 Item Asal Borang',
+          manageWipTitle: 'Senarai Item WIP (14 Asal)',
+          btnAddWip: 'Tambah Item WIP Baharu',
+          restoreWipDefaults: 'Pulih 14 Item WIP Asal',
+          backupTitle: 'Data & Sandaran (Offline)',
+          loadDemo: 'Muat Data Contoh (Untuk Cuba)',
+          exportJson: 'Eksport Sandaran Data (JSON)',
+          importJson: 'Import Sandaran Data (JSON)',
+          resetAll: 'Padam Semua Data (Reset)',
+          navDaily: 'Rekod',
+          navWip: 'WIP',
+          navNext: 'Next',
+          navMonthly: 'Laporan',
+          navSettings: 'Tetapan',
+          cancel: 'Batal',
+          confirm: 'Sahkan',
+          close: 'Tutup',
+          emptySearch: 'Tiada item sepadan dengan carian atau penapis.',
+          emptyItems: 'Tiada item lagi. Tambah di tab Tetapan.',
+          emptyRejects: 'Tiada rekod reject / resize pada tarikh ini.',
+          emptyRaw: 'Tiada rekod paip mentah pada tarikh ini.',
+          emptyTasks: 'Tiada tugasan belum siap. Tambah tugasan di atas.',
+          emptyMonthDetail: 'Tiada rekod harian untuk item ini pada bulan dipilih.',
+          dayLabel: 'Hari',
+          jumpEdit: 'Ubah',
+          toastSaved: 'Disimpan!',
+          toastCopied: 'Laporan disalin! Sedia untuk tampal di WhatsApp.',
+          toastCopyFail: 'Gagal salin automatik.',
+          toastCsvDone: 'Fail CSV bulanan berjaya dimuat turun.',
+          toastJsonExport: 'Sandaran JSON berjaya dimuat turun.',
+          toastJsonImport: 'Sandaran data berjaya diimport!',
+          toastJsonError: 'Fail JSON tidak sah atau rosak.',
+          toastFillRequired: 'Sila isi ruangan wajib dahulu.',
+          toastAdded: 'Rekod berjaya ditambah.',
+          toastUpdated: 'Berjaya dikemas kini.',
+          toastDeleted: 'Rekod telah dipadam.',
+          toastRestored: 'Item asal yang hilang telah dipulihkan.',
+          toastAlreadyExist: 'Semua item asal sudah ada.',
+          toastDemoLoaded: 'Data contoh penuh (Output, Reject/Resize, Raw Pipe, Task) dimuatkan!',
+          toastResetDone: 'Semua data telah dipadam.',
+          modalEditItem: 'Ubah Item',
+          modalDeleteTitle: 'Padam Item?',
+          modalDeleteDesc: 'Tindakan ini akan membuang item daripada senarai aktif. Teruskan?',
+          modalDemoTitle: 'Muat Data Contoh?',
+          modalDemoDesc: 'Akan menambah contoh Output, Log Paip 6020mm/Bent, Reject 500mm -> Resize 204.5mm, dan tugasan Next Action untuk bulan ini.',
+          modalReset1Title: 'Amaran: Padam Semua Data (1/2)',
+          modalReset1Desc: 'Semua rekod pengeluaran, WIP, Reject/Resize, dan tugasan akan dipadam secara kekal. Pasti?',
+          modalReset2Title: 'Pengesahan Akhir (2/2)',
+          modalReset2Desc: 'Tindakan ini TIDAK boleh diundur. Pastikan anda sudah Eksport JSON dahulu.',
+          resetStep1Btn: 'Ya, Teruskan',
+          resetStep2Btn: 'Padam Sekarang',
+          waDailyHeader: 'LAPORAN PENGELUARAN HARIAN',
+          waMonthlyHeader: 'RINGKASAN PENGELUARAN BULANAN',
+          waDate: 'Tarikh',
+          waMonth: 'Bulan',
+          waOperator: 'Operator',
+          waNoRecord: 'Tiada rekod output pada tarikh ini.'
+        },
+        en: {
+          subtitle: 'Cutting, Welding, Finish, WIP & Resize',
+          today: 'Today',
+          subOutput: 'Output Pcs',
+          subReject: 'Reject/Resize',
+          subRaw: 'Raw Pipe/Bent',
+          subCalc: 'Cut Calc',
+          cutting: 'Cutting',
+          welding: 'Welding',
+          finish: 'Finish',
+          finishFull: 'Finish Product',
+          editTarget: 'Edit Target',
+          targetReached: 'Target met! Ahead by',
+          targetRemaining: 'Remaining today:',
+          targetNotSet: 'No target set.',
+          searchPlaceholder: 'Search item (e.g. C25, Ledger)...',
+          wipSearchPlaceholder: 'Search WIP size (e.g. OD48.3, 500MM)...',
+          filterFilled: 'Filled Only',
+          filterLowStock: 'Low Stock',
+          mtdPrefix: 'Mo:',
+          copyDailyWa: 'Copy Full Daily Report (WhatsApp)',
+          addRejectTitle: 'Log Reject & Resize',
+          lblProc: 'Process',
+          lblOrigSize: 'Original Size / Item',
+          lblRejQty: 'Reject Qty (pcs)',
+          lblReason: 'Reject Reason',
+          lblResizeTo: 'Resize To Size?',
+          lblSalvageQty: 'Resized OK Qty (pcs)',
+          lblStatus: 'Resize Status',
+          optPending: 'Pending Resize',
+          optDone: 'Resized (OK)',
+          optScrap: 'Unusable (Scrap)',
+          btnSaveReject: 'Save Reject / Resize Log',
+          dailyRejectListTitle: 'Reject & Resize Logs (This Date)',
+          markDone: 'Mark Done',
+          markPending: 'Mark Pending',
+          rawPipeTitle: 'Raw Pipe & Bent Log',
+          lblPipeSpec: 'Raw Pipe Spec',
+          lblBundles: 'Bundles',
+          lblTotalPipes: 'Total Pipes (pcs)',
+          lblBentPipes: 'Bent / Defect Pipes (pcs)',
+          lblNote: 'Short Note',
+          btnSaveRaw: 'Save Raw Pipe Log',
+          dailyRawListTitle: 'Raw Pipe Logs (This Date)',
+          calcTitle: 'Cut & Resize Offcut Calculator',
+          lblRawLen: 'Raw Pipe Length (mm)',
+          lblKerf: 'Blade Kerf (mm)',
+          lblCutLen: 'Main Cut Length (mm)',
+          lblPipeCount: 'Number of Pipes',
+          lblResizeLen: 'Offcut Resize Size (mm, optional)',
+          calcPerPipe: 'Pcs / Pipe',
+          calcTotalPcs: 'Total Main Output',
+          calcOffcut: 'Offcut / Pipe',
+          calcResizeYield: 'Salvage Resize OK',
+          wipTotalItems: 'WIP Sizes',
+          wipTotalStock: 'Total WIP Stock',
+          wipLowCount: 'Low Stock',
+          lowStockBadge: 'LOW STOCK',
+          minLabel: 'Min:',
+          autoAlertTitle: 'Auto Alerts (Immediate Action)',
+          alertLowWipTitle: 'Low WIP Stock (Cut Priority)',
+          alertPendingRejTitle: 'Pending Reject Resize',
+          alertAllClear: 'All clear! No critical low WIP or pending rejects.',
+          nextTaskTitle: 'Pending Work & Next Action',
+          prioHigh: 'High Priority',
+          prioNormal: 'Normal',
+          btnAddTask: 'Add To Next Action List',
+          taskStatusTodo: 'To Do',
+          taskStatusDoing: 'In Progress',
+          taskStatusDone: 'Done',
+          handoverTitle: 'Shift Handover / Machine Note',
+          btnSaveHandover: 'Save Handover Note',
+          mRejTotal: 'Total Reject',
+          mSalvageTotal: 'Resized OK',
+          mBentTotal: 'Bent Pipes',
+          wipTitle: 'Process Balance (Monthly WIP)',
+          wipCutWeld: 'Pending Weld<br/>(Cut - Weld)',
+          wipWeldFin: 'Pending Finish<br/>(Weld - Fin)',
+          wipCutFin: 'Overall WIP<br/>(Cut - Fin)',
+          copyMonthlyWa: 'Copy WhatsApp',
+          exportCsv: 'Export CSV',
+          thItem: 'Item',
+          thCut: 'Cut',
+          thWeld: 'Weld',
+          thFin: 'Fin',
+          thWip: 'WIP',
+          totalRow: 'TOTAL',
+          tapItemHint: 'Tap any item row to inspect day-by-day entries (Day 1–31).',
+          operatorTitle: 'Operator / Supervisor Name',
+          targetSettingsTitle: 'Daily Targets (Target Per Day)',
+          btnSaveTargets: 'Save Daily Targets',
+          save: 'Save',
+          manageItemsTitle: 'Product Items (13 Default)',
+          add: 'Add',
+          edit: 'Edit',
+          del: 'Delete',
+          restoreDefaults: 'Restore 13 Default Items',
+          manageWipTitle: 'WIP Stock Items (14 Default)',
+          btnAddWip: 'Add New WIP Item',
+          restoreWipDefaults: 'Restore 14 Default WIP Items',
+          backupTitle: 'Data & Backup (Offline)',
+          loadDemo: 'Load Demo Data (Try App)',
+          exportJson: 'Export Data Backup (JSON)',
+          importJson: 'Import Data Backup (JSON)',
+          resetAll: 'Reset All Data',
+          navDaily: 'Log',
+          navWip: 'WIP',
+          navNext: 'Next',
+          navMonthly: 'Report',
+          navSettings: 'Settings',
+          cancel: 'Cancel',
+          confirm: 'Confirm',
+          close: 'Close',
+          emptySearch: 'No items match your search or filter.',
+          emptyItems: 'No items yet. Add them in Settings.',
+          emptyRejects: 'No reject / resize logs for this date.',
+          emptyRaw: 'No raw pipe logs for this date.',
+          emptyTasks: 'No pending tasks. Add one above.',
+          emptyMonthDetail: 'No daily records for this item in the selected month.',
+          dayLabel: 'Day',
+          jumpEdit: 'Edit',
+          toastSaved: 'Saved!',
+          toastCopied: 'Report copied! Ready to paste in WhatsApp.',
+          toastCopyFail: 'Auto-copy failed.',
+          toastCsvDone: 'Monthly CSV downloaded.',
+          toastJsonExport: 'JSON backup downloaded.',
+          toastJsonImport: 'Backup data imported successfully!',
+          toastJsonError: 'Invalid or corrupted JSON file.',
+          toastFillRequired: 'Please fill in required fields first.',
+          toastAdded: 'Record added.',
+          toastUpdated: 'Updated successfully.',
+          toastDeleted: 'Record deleted.',
+          toastRestored: 'Missing default items restored.',
+          toastAlreadyExist: 'All default items already exist.',
+          toastDemoLoaded: 'Full demo data (Output, Reject/Resize, Raw Pipe, Tasks) loaded!',
+          toastResetDone: 'All data has been reset.',
+          modalEditItem: 'Edit Item',
+          modalDeleteTitle: 'Delete Item?',
+          modalDeleteDesc: 'This will remove the item from the active list. Continue?',
+          modalDemoTitle: 'Load Demo Data?',
+          modalDemoDesc: 'Populates sample Output, 6020mm Raw Pipe/Bent log, 500mm Reject -> 204.5mm Resize, and Next Action tasks for this month.',
+          modalReset1Title: 'Warning: Reset All Data (1/2)',
+          modalReset1Desc: 'All production, WIP, Reject/Resize, and task records will be permanently erased. Are you sure?',
+          modalReset2Title: 'Final Confirmation (2/2)',
+          modalReset2Desc: 'This action CANNOT be undone. Export a JSON backup first if needed.',
+          resetStep1Btn: 'Yes, Continue',
+          resetStep2Btn: 'Erase Now',
+          waDailyHeader: 'DAILY PRODUCTION REPORT',
+          waMonthlyHeader: 'MONTHLY PRODUCTION SUMMARY',
+          waDate: 'Date',
+          waMonth: 'Month',
+          waOperator: 'Operator',
+          waNoRecord: 'No output records for this date.'
+        }
+      };
+
+      /* ==========================================================
+         3. STATE MANAGEMENT & STORAGE
+         ========================================================== */
+      function getTodayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getCurrentMonthStr() { return getTodayStr().slice(0, 7); }
+
+      let prefs = { lang: 'ms', theme: 'light' };
+
+      function createDefaultData() {
+        return {
+          operator: '',
+          targets: { cutting: 500, welding: 400, finish: 350 },
+          items: DEFAULT_ITEMS.map(it => ({ ...it })),
+          wipItems: DEFAULT_WIP_ITEMS.map(it => ({ ...it })),
+          records: {},      // records[YYYY-MM-DD][itemId] = { cutting, welding, finish }
+          rejects: [],      // { id, date, proc, origSize, qty, reason, resizeTo, salvageQty, status }
+          rawLogs: [],      // { id, date, spec, bundles, pipes, bent, note }
+          tasks: [],        // { id, text, proc, prio, status, createdAt }
+          handovers: {}     // handovers[YYYY-MM-DD] = string
+        };
+      }
+
+      let appData = createDefaultData();
+
+      let uiState = {
+        activeTab: 'tab-daily',
+        activeSub: 'sub-output',
+        selectedDate: getTodayStr(),
+        selectedMonth: getCurrentMonthStr(),
+        activeProcess: 'cutting',
+        searchQuery: '',
+        onlyFilled: false,
+        wipSearch: '',
+        wipOnlyLow: false
+      };
+
+      function loadStorage() {
+        try {
+          const sp = localStorage.getItem(PREF_KEY);
+          if (sp) {
+            const p = JSON.parse(sp);
+            if (p.lang === 'ms' || p.lang === 'en') prefs.lang = p.lang;
+            if (p.theme === 'light' || p.theme === 'dark') prefs.theme = p.theme;
+          }
+        } catch (e) {}
+
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            // Auto-migrate v1 data if present
+            const v1 = localStorage.getItem(V1_STORAGE_KEY);
+            if (v1) raw = v1;
+          }
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              const base = createDefaultData();
+              appData.operator = typeof p.operator === 'string' ? p.operator : base.operator;
+              appData.targets = p.targets ? {
+                cutting: parseInt(p.targets.cutting, 10) || 0,
+                welding: parseInt(p.targets.welding, 10) || 0,
+                finish: parseInt(p.targets.finish, 10) || 0
+              } : base.targets;
+              appData.items = Array.isArray(p.items) ? p.items : base.items;
+              appData.wipItems = Array.isArray(p.wipItems) ? p.wipItems : base.wipItems;
+              appData.records = (p.records && typeof p.records === 'object') ? p.records : {};
+              appData.rejects = Array.isArray(p.rejects) ? p.rejects : [];
+              appData.rawLogs = Array.isArray(p.rawLogs) ? p.rawLogs : [];
+              appData.tasks = Array.isArray(p.tasks) ? p.tasks : [];
+              appData.handovers = (p.handovers && typeof p.handovers === 'object') ? p.handovers : {};
+            }
+          }
+        } catch (e) {}
+      }
+
+      function savePrefs() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+      }
+
+      function saveData() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+        updateNavBadges();
+      }
+
+      function t(key) {
+        return (I18N[prefs.lang] && I18N[prefs.lang][key]) || I18N.ms[key] || key;
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatNum(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+      /* ==========================================================
+         4. DATA HELPERS
+         ========================================================== */
+      function getQty(dateStr, itemId, proc) {
+        const dayRec = appData.records[dateStr];
+        if (!dayRec || !dayRec[itemId]) return 0;
+        const val = parseInt(dayRec[itemId][proc], 10);
+        return Number.isFinite(val) && val > 0 ? val : 0;
+      }
+
+      function setQty(dateStr, itemId, proc, value) {
+        const cleanVal = Math.max(0, parseInt(value, 10) || 0);
+        if (!appData.records[dateStr]) appData.records[dateStr] = {};
+        if (!appData.records[dateStr][itemId]) {
+          appData.records[dateStr][itemId] = { cutting: 0, welding: 0, finish: 0 };
+        }
+        appData.records[dateStr][itemId][proc] = cleanVal;
+
+        const r = appData.records[dateStr][itemId];
+        if (r.cutting === 0 && r.welding === 0 && r.finish === 0) {
+          delete appData.records[dateStr][itemId];
+        }
+        if (Object.keys(appData.records[dateStr]).length === 0) {
+          delete appData.records[dateStr];
+        }
+        saveData();
+      }
+
+      function getDailyTotals(dateStr) {
+        let cutting = 0, welding = 0, finish = 0;
+        const dayRec = appData.records[dateStr] || {};
+        for (const item of appData.items) {
+          const rec = dayRec[item.id];
+          if (rec) {
+            cutting += (parseInt(rec.cutting, 10) || 0);
+            welding += (parseInt(rec.welding, 10) || 0);
+            finish += (parseInt(rec.finish, 10) || 0);
+          }
+        }
+        return { cutting, welding, finish };
+      }
+
+      function getMonthlyTotalsByItem(monthStr) {
+        const map = {};
+        for (const item of appData.items) {
+          map[item.id] = { cutting: 0, welding: 0, finish: 0 };
+        }
+        const prefix = monthStr + '-';
+        for (const dateKey of Object.keys(appData.records)) {
+          if (!dateKey.startsWith(prefix)) continue;
+          const dayRec = appData.records[dateKey];
+          for (const itemId of Object.keys(dayRec)) {
+            if (!map[itemId]) continue;
+            map[itemId].cutting += (parseInt(dayRec[itemId].cutting, 10) || 0);
+            map[itemId].welding += (parseInt(dayRec[itemId].welding, 10) || 0);
+            map[itemId].finish += (parseInt(dayRec[itemId].finish, 10) || 0);
+          }
+        }
+        return map;
+      }
+
+      function shiftDate(dateStr, deltaDays) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + deltaDays);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function shiftMonth(monthStr, deltaMonths) {
+        const [y, m] = monthStr.split('-').map(Number);
+        const dt = new Date(y, m - 1 + deltaMonths, 1);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function updateNavBadges() {
+        const lowWipCount = appData.wipItems.filter(w => (w.qty || 0) <= (w.minStock || 0)).length;
+        const dotWip = document.getElementById('dot-wip');
+        dotWip.textContent = String(lowWipCount);
+        dotWip.classList.toggle('show', lowWipCount > 0);
+
+        const pendingRej = appData.rejects.filter(r => r.status === 'pending').length;
+        const openTasks = appData.tasks.filter(tk => tk.status !== 'done').length;
+        const totalNext = pendingRej + openTasks;
+        const dotNext = document.getElementById('dot-next');
+        dotNext.textContent = String(totalNext);
+        dotNext.classList.toggle('show', totalNext > 0);
+      }
+
+      /* ==========================================================
+         5. TOAST & MODAL
+         ========================================================== */
+      function showToast(msg) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2300);
+      }
+
+      const modalEl = document.getElementById('app-modal');
+      const modalTitleEl = document.getElementById('modal-title');
+      const modalBodyEl = document.getElementById('modal-body');
+      const modalFooterEl = document.getElementById('modal-footer');
+
+      function openModal({ title, bodyHTML, buttons }) {
+        modalTitleEl.textContent = title;
+        modalBodyEl.innerHTML = bodyHTML;
+        modalFooterEl.innerHTML = '';
+        (buttons || []).forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn ' + (b.className || '');
+          btn.textContent = b.label;
+          btn.addEventListener('click', () => {
+            if (typeof b.onClick === 'function') b.onClick();
+          });
+          modalFooterEl.appendChild(btn);
+        });
+        modalEl.classList.add('open');
+      }
+
+      function closeModal() { modalEl.classList.remove('open'); }
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      modalEl.addEventListener('click', (e) => { if (e.target === modalEl) closeModal(); });
+
+      /* ==========================================================
+         6. THEME & LANGUAGE
+         ========================================================== */
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', prefs.theme);
+        document.getElementById('meta-theme-color').setAttribute('content', prefs.theme === 'dark' ? '#0b1120' : '#0f172a');
+        const icon = document.getElementById('theme-icon');
+        if (prefs.theme === 'dark') {
+          icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+        } else {
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = prefs.lang;
+        document.getElementById('btn-lang').textContent = prefs.lang === 'ms' ? 'BM' : 'EN';
+        document.getElementById('header-subtitle').textContent = t('subtitle');
+        document.getElementById('daily-search').placeholder = t('searchPlaceholder');
+        document.getElementById('wip-search').placeholder = t('wipSearchPlaceholder');
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (key === 'wipCutWeld' || key === 'wipWeldFin' || key === 'wipCutFin') {
+            el.innerHTML = t(key);
+          } else {
+            el.textContent = t(key);
+          }
+        });
+      }
+
+      /* ==========================================================
+         7. RENDER TAB 1: DAILY (OUTPUT, REJECT, RAW, CALC)
+         ========================================================== */
+      function updateDailyTargetBars(totals) {
+        const procs = ['cutting', 'welding', 'finish'];
+        procs.forEach(p => {
+          const val = totals[p] || 0;
+          const tgt = (appData.targets && appData.targets[p]) || 0;
+          const pct = tgt > 0 ? Math.min(100, Math.round((val / tgt) * 100)) : 0;
+          document.getElementById(`daily-sum-${p}`).textContent = formatNum(val);
+          document.getElementById(`daily-tgt-${p}`).textContent = tgt > 0 ? `/ ${formatNum(tgt)} (${pct}%)` : `pcs`;
+          document.getElementById(`bar-${p}`).style.width = pct + '%';
+        });
+
+        const ap = uiState.activeProcess;
+        const val = totals[ap] || 0;
+        const tgt = (appData.targets && appData.targets[ap]) || 0;
+        const statusEl = document.getElementById('active-target-status');
+        if (tgt <= 0) {
+          statusEl.className = '';
+          statusEl.textContent = `${t(ap)}: ${t('targetNotSet')}`;
+        } else if (val >= tgt) {
+          statusEl.className = 'target-status-ok';
+          statusEl.textContent = `${t(ap)}: ${t('targetReached')} +${formatNum(val - tgt)} pcs`;
+        } else {
+          statusEl.className = 'target-status-rem';
+          statusEl.textContent = `${t(ap)} — ${t('targetRemaining')} ${formatNum(tgt - val)} pcs`;
+        }
+      }
+
+      function renderDaily() {
+        document.getElementById('daily-date').value = uiState.selectedDate;
+        const totals = getDailyTotals(uiState.selectedDate);
+        updateDailyTargetBars(totals);
+
+        document.querySelectorAll('.proc-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.proc === uiState.activeProcess);
+        });
+
+        document.getElementById('btn-clear-search').classList.toggle('show', uiState.searchQuery.length > 0);
+        document.getElementById('btn-filter-filled').classList.toggle('active', uiState.onlyFilled);
+
+        const activeMonth = uiState.selectedDate.slice(0, 7);
+        const mtdMap = getMonthlyTotalsByItem(activeMonth);
+        const listEl = document.getElementById('daily-items-list');
+
+        if (appData.items.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">${escapeHTML(t('emptyItems'))}</div>`;
+        } else {
+          const q = uiState.searchQuery.trim().toLowerCase();
+          const filtered = appData.items
+            .map((item, idx) => ({ item, idx: idx + 1, qty: getQty(uiState.selectedDate, item.id, uiState.activeProcess) }))
+            .filter(entry => {
+              if (q && !entry.item.name.toLowerCase().includes(q)) return false;
+              if (uiState.onlyFilled && entry.qty <= 0) return false;
+              return true;
+            });
+
+          if (filtered.length === 0) {
+            listEl.innerHTML = `<div class="empty-state">${escapeHTML(t('emptySearch'))}</div>`;
+          } else {
+            listEl.innerHTML = filtered.map(({ item, idx, qty }) => {
+              const mtdVal = (mtdMap[item.id] && mtdMap[item.id][uiState.activeProcess]) || 0;
+              return `
+                <div class="item-card ${qty > 0 ? 'has-value' : ''}" data-item-id="${escapeHTML(item.id)}" data-active-proc="${escapeHTML(uiState.activeProcess)}">
+                  <div class="item-top">
+                    <div class="item-title-wrap">
+                      <span class="item-num">${idx}</span>
+                      <span class="item-name">${escapeHTML(item.name)}</span>
+                    </div>
+                    <span class="badge">${escapeHTML(t('mtdPrefix'))} ${formatNum(mtdVal)}</span>
+                  </div>
+                  <div class="item-controls">
+                    <input type="number" inputmode="numeric" pattern="[0-9]*" min="0" class="qty-input" value="${qty}" data-item-id="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.name)}" />
+                    <div class="step-group">
+                      <button type="button" class="step-btn minus" data-step="-1" data-item-id="${escapeHTML(item.id)}">-1</button>
+                      <button type="button" class="step-btn plus" data-step="1" data-item-id="${escapeHTML(item.id)}">+1</button>
+                      <button type="button" class="step-btn plus" data-step="5" data-item-id="${escapeHTML(item.id)}">+5</button>
+                      <button type="button" class="step-btn plus" data-step="10" data-item-id="${escapeHTML(item.id)}">+10</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+
+        renderDailyRejects();
+        renderDailyRawLogs();
+      }
+
+      function renderDailyRejects() {
+        const list = appData.rejects.filter(r => r.date === uiState.selectedDate);
+        document.getElementById('daily-rej-count').textContent = String(list.length);
+        const container = document.getElementById('daily-reject-list');
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state">${escapeHTML(t('emptyRejects'))}</div>`;
+          return;
+        }
+        container.innerHTML = list.map(r => {
+          const badgeClass = r.status === 'done' ? 'badge-ok' : (r.status === 'scrap' ? 'badge-danger' : 'badge-warn');
+          const statusLabel = r.status === 'done' ? t('optDone') : (r.status === 'scrap' ? t('optScrap') : t('optPending'));
+          return `
+            <div class="log-item">
+              <div class="log-item-head">
+                <div class="log-item-title">${escapeHTML(r.origSize)} — <span class="col-danger">${formatNum(r.qty)} pcs Rej</span></div>
+                <span class="badge ${badgeClass}">${escapeHTML(statusLabel)}</span>
+              </div>
+              <div class="log-item-meta">
+                <strong>${escapeHTML(t(r.proc))}</strong>${r.reason ? ' • ' + escapeHTML(r.reason) : ''}<br/>
+                Resize &rarr; <strong>${escapeHTML(r.resizeTo || '-')}</strong> (${formatNum(r.salvageQty)} pcs OK)
+              </div>
+              <div class="log-item-actions">
+                ${r.status !== 'done'
+                  ? `<button type="button" class="btn btn-sm btn-success" data-rej-toggle="${escapeHTML(r.id)}" data-next-status="done">${escapeHTML(t('markDone'))}</button>`
+                  : `<button type="button" class="btn btn-sm" data-rej-toggle="${escapeHTML(r.id)}" data-next-status="pending">${escapeHTML(t('markPending'))}</button>`
+                }
+                <button type="button" class="btn btn-sm btn-danger-soft" data-rej-del="${escapeHTML(r.id)}">${escapeHTML(t('del'))}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderDailyRawLogs() {
+        const list = appData.rawLogs.filter(r => r.date === uiState.selectedDate);
+        document.getElementById('daily-raw-count').textContent = String(list.length);
+        const container = document.getElementById('daily-raw-list');
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state">${escapeHTML(t('emptyRaw'))}</div>`;
+          return;
+        }
+        container.innerHTML = list.map(r => `
+          <div class="log-item">
+            <div class="log-item-head">
+              <div class="log-item-title">${escapeHTML(r.spec)}</div>
+              <span class="badge badge-info">${formatNum(r.bundles)} Bundle</span>
+            </div>
+            <div class="log-item-meta">
+              Total: <strong>${formatNum(r.pipes)} pcs</strong> | Bent: <strong class="col-danger">${formatNum(r.bent)} pcs</strong>
+              ${r.note ? '<br/>' + escapeHTML(r.note) : ''}
+            </div>
+            <div class="log-item-actions">
+              <button type="button" class="btn btn-sm btn-danger-soft" data-raw-del="${escapeHTML(r.id)}">${escapeHTML(t('del'))}</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function runCutCalculator() {
+        const rawLen = parseFloat(document.getElementById('calc-raw-len').value) || 0;
+        const kerf = Math.max(0, parseFloat(document.getElementById('calc-kerf').value) || 0);
+        const cutLen = parseFloat(document.getElementById('calc-cut-len').value) || 0;
+        const pipeQty = Math.max(0, parseInt(document.getElementById('calc-pipe-qty').value, 10) || 0);
+        const resizeLen = parseFloat(document.getElementById('calc-resize-len').value) || 0;
+
+        let perPipe = 0;
+        let offcut = rawLen;
+        if (rawLen > 0 && cutLen > 0) {
+          perPipe = Math.floor((rawLen + kerf) / (cutLen + kerf));
+          const used = perPipe > 0 ? (perPipe * cutLen + (perPipe - 1) * kerf) : 0;
+          offcut = Math.max(0, rawLen - used - (perPipe > 0 ? kerf : 0));
+        }
+
+        const totalMain = perPipe * pipeQty;
+        let resizePerPipe = 0;
+        if (resizeLen > 0 && offcut >= resizeLen) {
+          resizePerPipe = Math.floor((offcut + kerf) / (resizeLen + kerf));
+        }
+        const totalResize = resizePerPipe * pipeQty;
+
+        document.getElementById('res-per-pipe').textContent = formatNum(perPipe);
+        document.getElementById('res-total-pcs').textContent = `${formatNum(totalMain)} pcs`;
+        document.getElementById('res-offcut').textContent = `${offcut.toFixed(1)} mm`;
+        document.getElementById('res-resize-total').textContent = `${formatNum(totalResize)} pcs`;
+      }
+
+      /* ==========================================================
+         8. RENDER TAB 2: WIP STOCK
+         ========================================================== */
+      function renderWip() {
+        const totalQty = appData.wipItems.reduce((s, w) => s + (parseInt(w.qty, 10) || 0), 0);
+        const lowItems = appData.wipItems.filter(w => (w.qty || 0) <= (w.minStock || 0));
+
+        document.getElementById('wip-kpi-count').textContent = formatNum(appData.wipItems.length);
+        document.getElementById('wip-kpi-qty').textContent = formatNum(totalQty);
+        document.getElementById('wip-kpi-low').textContent = formatNum(lowItems.length);
+
+        document.getElementById('btn-clear-wip-search').classList.toggle('show', uiState.wipSearch.length > 0);
+        document.getElementById('btn-filter-wip-low').classList.toggle('active', uiState.wipOnlyLow);
+
+        const listEl = document.getElementById('wip-items-list');
+        if (appData.wipItems.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">${escapeHTML(t('emptyItems'))}</div>`;
+          return;
+        }
+
+        const q = uiState.wipSearch.trim().toLowerCase();
+        const filtered = appData.wipItems
+          .map((w, idx) => ({ w, idx: idx + 1, isLow: (w.qty || 0) <= (w.minStock || 0) }))
+          .filter(x => {
+            if (q && !x.w.name.toLowerCase().includes(q)) return false;
+            if (uiState.wipOnlyLow && !x.isLow) return false;
+            return true;
+          });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">${escapeHTML(t('emptySearch'))}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(({ w, idx, isLow }) => `
+          <div class="item-card ${isLow ? 'low-stock' : ''}" data-wip-id="${escapeHTML(w.id)}">
+            <div class="item-top">
+              <div class="item-title-wrap">
+                <span class="item-num">${idx}</span>
+                <span class="item-name">${escapeHTML(w.name)}</span>
+              </div>
+              ${isLow
+                ? `<span class="badge badge-danger">${escapeHTML(t('lowStockBadge'))}</span>`
+                : `<span class="badge">${escapeHTML(t('minLabel'))} ${formatNum(w.minStock)}</span>`
+              }
+            </div>
+            <div class="item-controls">
+              <input type="number" inputmode="numeric" min="0" class="qty-input wip-qty-input" value="${w.qty || 0}" data-wip-id="${escapeHTML(w.id)}" aria-label="${escapeHTML(w.name)}" />
+              <div class="step-group">
+                <button type="button" class="step-btn minus wip-step" data-step="-10" data-wip-id="${escapeHTML(w.id)}">-10</button>
+                <button type="button" class="step-btn minus wip-step" data-step="-1" data-wip-id="${escapeHTML(w.id)}">-1</button>
+                <button type="button" class="step-btn plus wip-step" data-step="10" data-wip-id="${escapeHTML(w.id)}">+10</button>
+                <button type="button" class="step-btn plus wip-step" data-step="50" data-wip-id="${escapeHTML(w.id)}">+50</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      /* ==========================================================
+         9. RENDER TAB 3: NEXT ACTION, ALERTS & HANDOVER
+         ========================================================== */
+      function renderNext() {
+        // Auto Alerts
+        const lowWips = appData.wipItems.filter(w => (w.qty || 0) <= (w.minStock || 0));
+        const pendingRejs = appData.rejects.filter(r => r.status === 'pending');
+        const alertEl = document.getElementById('auto-alerts-container');
+
+        let alertHTML = '';
+        if (lowWips.length > 0) {
+          alertHTML += `
+            <div class="alert-box danger">
+              <div class="alert-box-title col-danger">
+                <span>${escapeHTML(t('alertLowWipTitle'))}</span>
+                <span>${lowWips.length}</span>
+              </div>
+              <ul class="alert-box-list">
+                ${lowWips.map(w => `<li><strong>${escapeHTML(w.name)}</strong>: ${formatNum(w.qty)} pcs (Min ${formatNum(w.minStock)})</li>`).join('')}
+              </ul>
+            </div>
+          `;
+        }
+
+        if (pendingRejs.length > 0) {
+          alertHTML += `
+            <div class="alert-box warn">
+              <div class="alert-box-title col-cut">
+                <span>${escapeHTML(t('alertPendingRejTitle'))}</span>
+                <span>${pendingRejs.length}</span>
+              </div>
+              <ul class="alert-box-list">
+                ${pendingRejs.map(r => `<li><strong>${escapeHTML(r.origSize)}</strong> (${formatNum(r.qty)} pcs Rej) &rarr; Resize: ${escapeHTML(r.resizeTo || '-')} [${escapeHTML(r.date)}]</li>`).join('')}
+              </ul>
+            </div>
+          `;
+        }
+
+        if (!alertHTML) {
+          alertHTML = `<div class="empty-state" style="border-style:solid; color:var(--fin);">${escapeHTML(t('alertAllClear'))}</div>`;
+        }
+        alertEl.innerHTML = alertHTML;
+
+        // Custom Tasks
+        const tasksEl = document.getElementById('tasks-list');
+        if (appData.tasks.length === 0) {
+          tasksEl.innerHTML = `<div class="empty-state">${escapeHTML(t('emptyTasks'))}</div>`;
+        } else {
+          // Sort: open high priority first, done last
+          const order = { todo: 0, doing: 1, done: 2 };
+          const sorted = [...appData.tasks].sort((a, b) => {
+            if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+            if (a.prio !== b.prio) return a.prio === 'high' ? -1 : 1;
+            return b.createdAt - a.createdAt;
+          });
+
+          tasksEl.innerHTML = sorted.map(tk => {
+            const stBadge = tk.status === 'done' ? 'badge-ok' : (tk.status === 'doing' ? 'badge-info' : 'badge-warn');
+            const stLabel = tk.status === 'done' ? t('taskStatusDone') : (tk.status === 'doing' ? t('taskStatusDoing') : t('taskStatusTodo'));
+            const prioBadge = tk.prio === 'high' ? `<span class="badge badge-danger">${escapeHTML(t('prioHigh'))}</span>` : '';
+            return `
+              <div class="log-item" style="${tk.status === 'done' ? 'opacity:0.65;' : ''}">
+                <div class="log-item-head">
+                  <div class="log-item-title" style="${tk.status === 'done' ? 'text-decoration:line-through;' : ''}">${escapeHTML(tk.text)}</div>
+                  <span class="badge ${stBadge}">${escapeHTML(stLabel)}</span>
+                </div>
+                <div class="log-item-meta">${escapeHTML(tk.proc.toUpperCase())} ${prioBadge}</div>
+                <div class="log-item-actions">
+                  <button type="button" class="btn btn-sm btn-primary" data-task-cycle="${escapeHTML(tk.id)}">${escapeHTML(stLabel)} &rarr;</button>
+                  <button type="button" class="btn btn-sm btn-danger-soft" data-task-del="${escapeHTML(tk.id)}">${escapeHTML(t('del'))}</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Handover Note
+        document.getElementById('handover-date-badge').textContent = uiState.selectedDate;
+        document.getElementById('handover-note').value = appData.handovers[uiState.selectedDate] || '';
+      }
+
+      /* ==========================================================
+         10. RENDER TAB 4: MONTHLY SUMMARY & REPORTS
+         ========================================================== */
+      function renderMonthly() {
+        document.getElementById('monthly-picker').value = uiState.selectedMonth;
+        const mMap = getMonthlyTotalsByItem(uiState.selectedMonth);
+        const prefix = uiState.selectedMonth + '-';
+
+        let sumCut = 0, sumWeld = 0, sumFin = 0;
+        const tbody = document.getElementById('monthly-table-body');
+        const tfoot = document.getElementById('monthly-table-foot');
+
+        if (appData.items.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:18px; color:var(--text-muted);">${escapeHTML(t('emptyItems'))}</td></tr>`;
+          tfoot.innerHTML = '';
+        } else {
+          tbody.innerHTML = appData.items.map(item => {
+            const st = mMap[item.id] || { cutting: 0, welding: 0, finish: 0 };
+            sumCut += st.cutting;
+            sumWeld += st.welding;
+            sumFin += st.finish;
+            const wip = st.cutting - st.finish;
+            const wipClass = wip > 0 ? 'col-cut' : (wip === 0 ? 'col-fin' : 'col-danger');
+            return `
+              <tr data-detail-item="${escapeHTML(item.id)}">
+                <td>${escapeHTML(item.name)}</td>
+                <td class="col-cut">${formatNum(st.cutting)}</td>
+                <td class="col-weld">${formatNum(st.welding)}</td>
+                <td class="col-fin">${formatNum(st.finish)}</td>
+                <td class="${wipClass}">${formatNum(wip)}</td>
+              </tr>
+            `;
+          }).join('');
+
+          const totalWip = sumCut - sumFin;
+          const totalWipClass = totalWip > 0 ? 'col-cut' : (totalWip === 0 ? 'col-fin' : 'col-danger');
+          tfoot.innerHTML = `
+            <tr>
+              <td>${escapeHTML(t('totalRow'))}</td>
+              <td class="col-cut">${formatNum(sumCut)}</td>
+              <td class="col-weld">${formatNum(sumWeld)}</td>
+              <td class="col-fin">${formatNum(sumFin)}</td>
+              <td class="${totalWipClass}">${formatNum(totalWip)}</td>
+            </tr>
+          `;
+        }
+
+        document.getElementById('m-kpi-cut').textContent = formatNum(sumCut);
+        document.getElementById('m-kpi-weld').textContent = formatNum(sumWeld);
+        document.getElementById('m-kpi-fin').textContent = formatNum(sumFin);
+
+        // Monthly Reject, Salvage & Bent KPIs
+        const mRejs = appData.rejects.filter(r => r.date && r.date.startsWith(prefix));
+        const sumRej = mRejs.reduce((s, r) => s + (parseInt(r.qty, 10) || 0), 0);
+        const sumSalv = mRejs.reduce((s, r) => s + (parseInt(r.salvageQty, 10) || 0), 0);
+        const mRaws = appData.rawLogs.filter(r => r.date && r.date.startsWith(prefix));
+        const sumBent = mRaws.reduce((s, r) => s + (parseInt(r.bent, 10) || 0), 0);
+
+        document.getElementById('m-kpi-rej').textContent = formatNum(sumRej);
+        document.getElementById('m-kpi-salvage').textContent = formatNum(sumSalv);
+        document.getElementById('m-kpi-bent').textContent = formatNum(sumBent);
+
+        const wipCW = sumCut - sumWeld;
+        const wipWF = sumWeld - sumFin;
+        const wipCF = sumCut - sumFin;
+
+        const elCW = document.getElementById('m-wip-cw');
+        const elWF = document.getElementById('m-wip-wf');
+        const elCF = document.getElementById('m-wip-cf');
+        elCW.textContent = formatNum(wipCW);
+        elWF.textContent = formatNum(wipWF);
+        elCF.textContent = formatNum(wipCF);
+        [elCW, elWF, elCF].forEach((el, i) => {
+          const v = [wipCW, wipWF, wipCF][i];
+          el.className = 'wip-val ' + (v > 0 ? 'col-cut' : (v === 0 ? 'col-fin' : 'col-danger'));
+        });
+      }
+
+      function openItemMonthlyDetail(itemId) {
+        const item = appData.items.find(i => i.id === itemId);
+        if (!item) return;
+
+        const prefix = uiState.selectedMonth + '-';
+        const rows = [];
+        for (let d = 1; d <= 31; d++) {
+          const dayStr = String(d).padStart(2, '0');
+          const dateKey = prefix + dayStr;
+          const rec = appData.records[dateKey] && appData.records[dateKey][itemId];
+          if (rec && (rec.cutting > 0 || rec.welding > 0 || rec.finish > 0)) {
+            rows.push({ day: dayStr, dateKey, cutting: rec.cutting || 0, welding: rec.welding || 0, finish: rec.finish || 0 });
+          }
+        }
+
+        const bodyHTML = rows.length === 0
+          ? `<div class="empty-state">${escapeHTML(t('emptyMonthDetail'))}</div>`
+          : `<div class="day-detail-list">
+              <div class="day-detail-row" style="background:transparent; border:none; font-size:0.7rem; color:var(--text-muted);">
+                <span>${escapeHTML(t('dayLabel'))}</span>
+                <span class="col-cut">${escapeHTML(t('thCut'))}</span>
+                <span class="col-weld">${escapeHTML(t('thWeld'))}</span>
+                <span class="col-fin">${escapeHTML(t('thFin'))}</span>
+                <span></span>
+              </div>
+              ${rows.map(r => `
+                <div class="day-detail-row">
+                  <span>${escapeHTML(t('dayLabel'))} ${r.day}</span>
+                  <span class="col-cut">${formatNum(r.cutting)}</span>
+                  <span class="col-weld">${formatNum(r.welding)}</span>
+                  <span class="col-fin">${formatNum(r.finish)}</span>
+                  <button type="button" class="btn btn-sm" data-jump-date="${r.dateKey}">${escapeHTML(t('jumpEdit'))}</button>
+                </div>
+              `).join('')}
+            </div>`;
+
+        openModal({
+          title: `${item.name} (${uiState.selectedMonth})`,
+          bodyHTML,
+          buttons: [{ label: t('close'), className: 'btn-primary', onClick: closeModal }]
+        });
+
+        modalBodyEl.querySelectorAll('[data-jump-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.selectedDate = btn.getAttribute('data-jump-date');
+            closeModal();
+            switchTab('tab-daily');
+          });
+        });
+      }
+
+      /* ==========================================================
+         11. RENDER TAB 5: SETTINGS
+         ========================================================== */
+      function renderSettings() {
+        document.getElementById('operator-name').value = appData.operator || '';
+        document.getElementById('tgt-cut-input').value = appData.targets.cutting || 0;
+        document.getElementById('tgt-weld-input').value = appData.targets.welding || 0;
+        document.getElementById('tgt-fin-input').value = appData.targets.finish || 0;
+
+        document.getElementById('items-count-badge').textContent = String(appData.items.length);
+        const listEl = document.getElementById('manage-items-list');
+        listEl.innerHTML = appData.items.length === 0
+          ? `<div class="empty-state">${escapeHTML(t('emptyItems'))}</div>`
+          : appData.items.map((item, idx) => `
+              <div class="manage-item">
+                <span class="item-num">${idx + 1}</span>
+                <span class="manage-item-name">${escapeHTML(item.name)}</span>
+                <div class="manage-actions">
+                  <button type="button" class="btn btn-sm" data-edit-item="${escapeHTML(item.id)}">${escapeHTML(t('edit'))}</button>
+                  <button type="button" class="btn btn-sm btn-danger-soft" data-del-item="${escapeHTML(item.id)}">${escapeHTML(t('del'))}</button>
+                </div>
+              </div>
+            `).join('');
+
+        document.getElementById('wip-count-badge').textContent = String(appData.wipItems.length);
+        const wipListEl = document.getElementById('manage-wip-list');
+        wipListEl.innerHTML = appData.wipItems.length === 0
+          ? `<div class="empty-state">${escapeHTML(t('emptyItems'))}</div>`
+          : appData.wipItems.map((w, idx) => `
+              <div class="manage-item">
+                <span class="item-num">${idx + 1}</span>
+                <span class="manage-item-name">${escapeHTML(w.name)}<br/><small style="color:var(--text-muted);">Min: ${formatNum(w.minStock)}</small></span>
+                <div class="manage-actions">
+                  <button type="button" class="btn btn-sm" data-edit-wip="${escapeHTML(w.id)}">${escapeHTML(t('edit'))}</button>
+                  <button type="button" class="btn btn-sm btn-danger-soft" data-del-wip="${escapeHTML(w.id)}">${escapeHTML(t('del'))}</button>
+                </div>
+              </div>
+            `).join('');
+      }
+
+      /* ==========================================================
+         12. WHATSAPP REPORTS & CSV EXPORT
+         ========================================================== */
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(t('toastCopied'));
+            return;
+          }
+        } catch (e) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast(t('toastCopied'));
+        } catch (e) {
+          showToast(t('toastCopyFail'));
+        }
+      }
+
+      function buildDailyWhatsAppReport() {
+        const totals = getDailyTotals(uiState.selectedDate);
+        const lines = [];
+        lines.push(`*${t('waDailyHeader')}*`);
+        lines.push(`${t('waDate')}: ${uiState.selectedDate}`);
+        if (appData.operator.trim()) lines.push(`${t('waOperator')}: ${appData.operator.trim()}`);
+        lines.push('------------------------');
+
+        // Target vs Actual
+        const pctC = appData.targets.cutting > 0 ? Math.round((totals.cutting / appData.targets.cutting) * 100) : 0;
+        const pctW = appData.targets.welding > 0 ? Math.round((totals.welding / appData.targets.welding) * 100) : 0;
+        const pctF = appData.targets.finish > 0 ? Math.round((totals.finish / appData.targets.finish) * 100) : 0;
+        lines.push(`*TARGET VS ACTUAL:*`);
+        lines.push(`• Cutting: ${formatNum(totals.cutting)} / ${formatNum(appData.targets.cutting)} (${pctC}%)`);
+        lines.push(`• Welding: ${formatNum(totals.welding)} / ${formatNum(appData.targets.welding)} (${pctW}%)`);
+        lines.push(`• Finish: ${formatNum(totals.finish)} / ${formatNum(appData.targets.finish)} (${pctF}%)`);
+
+        // Output Items
+        lines.push('------------------------');
+        let hasOut = false;
+        appData.items.forEach(item => {
+          const c = getQty(uiState.selectedDate, item.id, 'cutting');
+          const w = getQty(uiState.selectedDate, item.id, 'welding');
+          const f = getQty(uiState.selectedDate, item.id, 'finish');
+          if (c > 0 || w > 0 || f > 0) {
+            hasOut = true;
+            lines.push(`• ${item.name} -> Cut:${c} | Weld:${w} | Fin:${f}`);
+          }
+        });
+        if (!hasOut) lines.push(t('waNoRecord'));
+
+        // Raw Pipes
+        const dayRaws = appData.rawLogs.filter(r => r.date === uiState.selectedDate);
+        if (dayRaws.length > 0) {
+          lines.push('------------------------');
+          lines.push('*RAW PIPE / BENT:*');
+          dayRaws.forEach(r => {
+            lines.push(`• ${r.spec}: ${r.bundles} bdl / ${r.pipes} pcs (Bent: ${r.bent})`);
+          });
+        }
+
+        // Reject & Resize
+        const dayRejs = appData.rejects.filter(r => r.date === uiState.selectedDate);
+        if (dayRejs.length > 0) {
+          lines.push('------------------------');
+          lines.push('*REJECT & RESIZE:*');
+          dayRejs.forEach(r => {
+            lines.push(`• ${r.origSize} (${r.qty} rej) -> Resize ${r.resizeTo || '-'} (${r.salvageQty} OK) [${r.status.toUpperCase()}]`);
+          });
+        }
+
+        // Pending Tasks & Low WIP
+        const openTasks = appData.tasks.filter(tk => tk.status !== 'done');
+        if (openTasks.length > 0) {
+          lines.push('------------------------');
+          lines.push('*BELUM SIAP / NEXT ACTION:*');
+          openTasks.slice(0, 6).forEach(tk => {
+            lines.push(`• [${tk.proc.toUpperCase()}] ${tk.text}`);
+          });
+        }
+
+        const handover = (appData.handovers[uiState.selectedDate] || '').trim();
+        if (handover) {
+          lines.push('------------------------');
+          lines.push(`*NOTA SERAH TUGAS:* ${handover}`);
+        }
+
+        return lines.join('\n');
+      }
+
+      function buildMonthlyWhatsAppReport() {
+        const mMap = getMonthlyTotalsByItem(uiState.selectedMonth);
+        const prefix = uiState.selectedMonth + '-';
+        let sumCut = 0, sumWeld = 0, sumFin = 0;
+        const lines = [];
+        lines.push(`*${t('waMonthlyHeader')}*`);
+        lines.push(`${t('waMonth')}: ${uiState.selectedMonth}`);
+        if (appData.operator.trim()) lines.push(`${t('waOperator')}: ${appData.operator.trim()}`);
+        lines.push('------------------------');
+
+        appData.items.forEach(item => {
+          const st = mMap[item.id] || { cutting: 0, welding: 0, finish: 0 };
+          sumCut += st.cutting; sumWeld += st.welding; sumFin += st.finish;
+          if (st.cutting > 0 || st.welding > 0 || st.finish > 0) {
+            lines.push(`• ${item.name}: Cut ${st.cutting} | Weld ${st.welding} | Fin ${st.finish} | Baki ${st.cutting - st.finish}`);
+          }
+        });
+
+        const mRejs = appData.rejects.filter(r => r.date && r.date.startsWith(prefix));
+        const sumRej = mRejs.reduce((s, r) => s + (parseInt(r.qty, 10) || 0), 0);
+        const sumSalv = mRejs.reduce((s, r) => s + (parseInt(r.salvageQty, 10) || 0), 0);
+        const lowWips = appData.wipItems.filter(w => (w.qty || 0) <= (w.minStock || 0));
+
+        lines.push('------------------------');
+        lines.push(`*${t('totalRow')} (${uiState.selectedMonth}):*`);
+        lines.push(`Cutting: ${formatNum(sumCut)} | Welding: ${formatNum(sumWeld)} | Finish: ${formatNum(sumFin)}`);
+        lines.push(`WIP (Cut-Fin): ${formatNum(sumCut - sumFin)} pcs`);
+        lines.push(`Reject: ${formatNum(sumRej)} pcs | Resize OK: ${formatNum(sumSalv)} pcs`);
+        if (lowWips.length > 0) {
+          lines.push(`Low WIP Alert (${lowWips.length}): ${lowWips.map(w => `${w.name}(${w.qty})`).join(', ')}`);
+        }
+        return lines.join('\n');
+      }
+
+      function exportMonthlyCsv() {
+        const mMap = getMonthlyTotalsByItem(uiState.selectedMonth);
+        const prefix = uiState.selectedMonth + '-';
+        const rows = [];
+        rows.push(['Month', uiState.selectedMonth, 'Operator', appData.operator || '-']);
+        rows.push([]);
+        rows.push(['No', 'Item Description', 'Cutting (pcs)', 'Welding (pcs)', 'Finish (pcs)', 'WIP (Cut - Fin)']);
+
+        let sumCut = 0, sumWeld = 0, sumFin = 0;
+        appData.items.forEach((item, idx) => {
+          const st = mMap[item.id] || { cutting: 0, welding: 0, finish: 0 };
+          sumCut += st.cutting; sumWeld += st.welding; sumFin += st.finish;
+          rows.push([idx + 1, item.name, st.cutting, st.welding, st.finish, st.cutting - st.finish]);
+        });
+        rows.push(['', 'TOTAL', sumCut, sumWeld, sumFin, sumCut - sumFin]);
+
+        rows.push([]);
+        rows.push(['REJECT & RESIZE LOGS', uiState.selectedMonth]);
+        rows.push(['Date', 'Process', 'Original Size', 'Reject Qty', 'Reason', 'Resize To', 'Salvage OK', 'Status']);
+        appData.rejects.filter(r => r.date && r.date.startsWith(prefix)).forEach(r => {
+          rows.push([r.date, r.proc, r.origSize, r.qty, r.reason, r.resizeTo, r.salvageQty, r.status]);
+        });
+
+        rows.push([]);
+        rows.push(['CURRENT WIP STOCK']);
+        rows.push(['No', 'WIP Size', 'Current Qty', 'Min Stock', 'Status']);
+        appData.wipItems.forEach((w, idx) => {
+          rows.push([idx + 1, w.name, w.qty, w.minStock, (w.qty <= w.minStock ? 'LOW STOCK' : 'OK')]);
+        });
+
+        const csvContent = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ProdTrack_v2_${uiState.selectedMonth}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(t('toastCsvDone'));
+      }
+
+      /* ==========================================================
+         13. NAVIGATION & EVENT BINDING
+         ========================================================== */
+      function switchTab(tabId) {
+        uiState.activeTab = tabId;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tabId));
+        if (tabId === 'tab-daily') renderDaily();
+        if (tabId === 'tab-wip') renderWip();
+        if (tabId === 'tab-next') renderNext();
+        if (tabId === 'tab-monthly') renderMonthly();
+        if (tabId === 'tab-settings') renderSettings();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('btn-lang').addEventListener('click', () => {
+        prefs.lang = prefs.lang === 'ms' ? 'en' : 'ms';
+        savePrefs();
+        applyLanguage();
+        renderDaily();
+        renderWip();
+        renderNext();
+        renderMonthly();
+        renderSettings();
+      });
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+        savePrefs();
+        applyTheme();
+      });
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Sub-pills inside Daily Tab
+      document.querySelectorAll('.sub-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          uiState.activeSub = btn.dataset.sub;
+          document.querySelectorAll('.sub-pill').forEach(p => p.classList.toggle('active', p.dataset.sub === uiState.activeSub));
+          document.querySelectorAll('.sub-view').forEach(v => v.classList.toggle('active', v.id === uiState.activeSub));
+          if (uiState.activeSub === 'sub-calc') runCutCalculator();
+        });
+      });
+
+      // Date Controls
+      document.getElementById('daily-date').addEventListener('change', (e) => {
+        if (e.target.value) { uiState.selectedDate = e.target.value; renderDaily(); }
+      });
+      document.getElementById('btn-prev-day').addEventListener('click', () => {
+        uiState.selectedDate = shiftDate(uiState.selectedDate, -1); renderDaily();
+      });
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        uiState.selectedDate = shiftDate(uiState.selectedDate, 1); renderDaily();
+      });
+      document.getElementById('btn-today').addEventListener('click', () => {
+        uiState.selectedDate = getTodayStr(); renderDaily();
+      });
+
+      // Process Selector & Quick Edit Target
+      document.querySelectorAll('.proc-btn').forEach(btn => {
+        btn.addEventListener('click', () => { uiState.activeProcess = btn.dataset.proc; renderDaily(); });
+      });
+
+      document.getElementById('btn-quick-edit-target').addEventListener('click', () => {
+        openModal({
+          title: t('targetSettingsTitle'),
+          bodyHTML: `
+            <div class="form-row"><label class="field-label">${escapeHTML(t('cutting'))}</label><input type="number" id="m-tgt-c" class="text-input" value="${appData.targets.cutting}" /></div>
+            <div class="form-row"><label class="field-label">${escapeHTML(t('welding'))}</label><input type="number" id="m-tgt-w" class="text-input" value="${appData.targets.welding}" /></div>
+            <div class="form-row"><label class="field-label">${escapeHTML(t('finish'))}</label><input type="number" id="m-tgt-f" class="text-input" value="${appData.targets.finish}" /></div>
+          `,
+          buttons: [
+            { label: t('cancel'), onClick: closeModal },
+            {
+              label: t('save'),
+              className: 'btn-primary',
+              onClick: () => {
+                appData.targets.cutting = Math.max(0, parseInt(document.getElementById('m-tgt-c').value, 10) || 0);
+                appData.targets.welding = Math.max(0, parseInt(document.getElementById('m-tgt-w').value, 10) || 0);
+                appData.targets.finish = Math.max(0, parseInt(document.getElementById('m-tgt-f').value, 10) || 0);
+                saveData();
+                closeModal();
+                renderDaily();
+                showToast(t('toastSaved'));
+              }
+            }
+          ]
+        });
+      });
+
+      // Daily Search & Filter
+      const searchInput = document.getElementById('daily-search');
+      searchInput.addEventListener('input', (e) => { uiState.searchQuery = e.target.value; renderDaily(); });
+      document.getElementById('btn-clear-search').addEventListener('click', () => { uiState.searchQuery = ''; searchInput.value = ''; renderDaily(); });
+      document.getElementById('btn-filter-filled').addEventListener('click', () => { uiState.onlyFilled = !uiState.onlyFilled; renderDaily(); });
+
+      // Daily Output Item Events
+      const dailyListEl = document.getElementById('daily-items-list');
+      dailyListEl.addEventListener('click', (e) => {
+        const stepBtn = e.target.closest('.step-btn');
+        if (!stepBtn) return;
+        const itemId = stepBtn.getAttribute('data-item-id');
+        const delta = parseInt(stepBtn.getAttribute('data-step'), 10) || 0;
+        const next = Math.max(0, getQty(uiState.selectedDate, itemId, uiState.activeProcess) + delta);
+        setQty(uiState.selectedDate, itemId, uiState.activeProcess, next);
+        renderDaily();
+      });
+
+      dailyListEl.addEventListener('focusin', (e) => {
+        if (e.target.classList.contains('qty-input')) {
+          if (e.target.value === '0') e.target.value = '';
+          e.target.select();
+        }
+      });
+
+      dailyListEl.addEventListener('input', (e) => {
+        if (!e.target.classList.contains('qty-input')) return;
+        const itemId = e.target.getAttribute('data-item-id');
+        const val = parseInt(e.target.value, 10);
+        setQty(uiState.selectedDate, itemId, uiState.activeProcess, Number.isFinite(val) ? val : 0);
+        updateDailyTargetBars(getDailyTotals(uiState.selectedDate));
+        const card = e.target.closest('.item-card');
+        if (card) {
+          card.classList.toggle('has-value', (val || 0) > 0);
+          const mtdMap = getMonthlyTotalsByItem(uiState.selectedDate.slice(0, 7));
+          const mtdVal = (mtdMap[itemId] && mtdMap[itemId][uiState.activeProcess]) || 0;
+          const badge = card.querySelector('.badge');
+          if (badge) badge.textContent = `${t('mtdPrefix')} ${formatNum(mtdVal)}`;
+        }
+      });
+
+      dailyListEl.addEventListener('focusout', (e) => {
+        if (e.target.classList.contains('qty-input') && e.target.value.trim() === '') e.target.value = '0';
+      });
+
+      document.getElementById('btn-copy-daily').addEventListener('click', () => copyText(buildDailyWhatsAppReport()));
+
+      // Reject & Resize Events
+      document.getElementById('btn-add-reject').addEventListener('click', () => {
+        const proc = document.getElementById('rej-proc').value;
+        const origSize = document.getElementById('rej-orig').value.trim();
+        const qty = parseInt(document.getElementById('rej-qty').value, 10) || 0;
+        const reason = document.getElementById('rej-reason').value.trim();
+        const resizeTo = document.getElementById('rej-resize-to').value.trim();
+        const salvageQty = Math.max(0, parseInt(document.getElementById('rej-salvage').value, 10) || 0);
+        const status = document.getElementById('rej-status').value;
+
+        if (!origSize || qty <= 0) {
+          showToast(t('toastFillRequired'));
+          return;
+        }
+        appData.rejects.unshift({
+          id: 'rej_' + Date.now(),
+          date: uiState.selectedDate,
+          proc, origSize, qty, reason, resizeTo, salvageQty, status
+        });
+        saveData();
+        document.getElementById('rej-orig').value = '';
+        document.getElementById('rej-qty').value = '';
+        document.getElementById('rej-reason').value = '';
+        document.getElementById('rej-resize-to').value = '';
+        document.getElementById('rej-salvage').value = '';
+        renderDailyRejects();
+        showToast(t('toastAdded'));
+      });
+
+      document.getElementById('daily-reject-list').addEventListener('click', (e) => {
+        const tog = e.target.closest('[data-rej-toggle]');
+        if (tog) {
+          const id = tog.getAttribute('data-rej-toggle');
+          const nextSt = tog.getAttribute('data-next-status');
+          const item = appData.rejects.find(r => r.id === id);
+          if (item) { item.status = nextSt; saveData(); renderDailyRejects(); showToast(t('toastUpdated')); }
+          return;
+        }
+        const del = e.target.closest('[data-rej-del]');
+        if (del) {
+          const id = del.getAttribute('data-rej-del');
+          appData.rejects = appData.rejects.filter(r => r.id !== id);
+          saveData(); renderDailyRejects(); showToast(t('toastDeleted'));
+        }
+      });
+
+      // Raw Pipe & Bent Events
+      document.getElementById('btn-add-raw').addEventListener('click', () => {
+        const spec = document.getElementById('raw-spec').value.trim();
+        const bundles = Math.max(0, parseInt(document.getElementById('raw-bundles').value, 10) || 0);
+        const pipes = Math.max(0, parseInt(document.getElementById('raw-pipes').value, 10) || 0);
+        const bent = Math.max(0, parseInt(document.getElementById('raw-bent').value, 10) || 0);
+        const note = document.getElementById('raw-note').value.trim();
+        if (!spec || (bundles === 0 && pipes === 0)) {
+          showToast(t('toastFillRequired'));
+          return;
+        }
+        appData.rawLogs.unshift({
+          id: 'raw_' + Date.now(),
+          date: uiState.selectedDate,
+          spec, bundles, pipes, bent, note
+        });
+        saveData();
+        document.getElementById('raw-spec').value = '';
+        document.getElementById('raw-bundles').value = '';
+        document.getElementById('raw-pipes').value = '';
+        document.getElementById('raw-bent').value = '';
+        document.getElementById('raw-note').value = '';
+        renderDailyRawLogs();
+        showToast(t('toastAdded'));
+      });
+
+      document.getElementById('daily-raw-list').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-raw-del]');
+        if (del) {
+          const id = del.getAttribute('data-raw-del');
+          appData.rawLogs = appData.rawLogs.filter(r => r.id !== id);
+          saveData(); renderDailyRawLogs(); showToast(t('toastDeleted'));
+        }
+      });
+
+      // Cut Calculator live input
+      ['calc-raw-len', 'calc-kerf', 'calc-cut-len', 'calc-pipe-qty', 'calc-resize-len'].forEach(id => {
+        document.getElementById(id).addEventListener('input', runCutCalculator);
+      });
+
+      // WIP Tab Events
+      const wipSearchInput = document.getElementById('wip-search');
+      wipSearchInput.addEventListener('input', (e) => { uiState.wipSearch = e.target.value; renderWip(); });
+      document.getElementById('btn-clear-wip-search').addEventListener('click', () => { uiState.wipSearch = ''; wipSearchInput.value = ''; renderWip(); });
+      document.getElementById('btn-filter-wip-low').addEventListener('click', () => { uiState.wipOnlyLow = !uiState.wipOnlyLow; renderWip(); });
+
+      const wipListEl = document.getElementById('wip-items-list');
+      wipListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.wip-step');
+        if (!btn) return;
+        const id = btn.getAttribute('data-wip-id');
+        const delta = parseInt(btn.getAttribute('data-step'), 10) || 0;
+        const w = appData.wipItems.find(x => x.id === id);
+        if (w) {
+          w.qty = Math.max(0, (parseInt(w.qty, 10) || 0) + delta);
+          saveData();
+          renderWip();
+        }
+      });
+
+      wipListEl.addEventListener('input', (e) => {
+        if (!e.target.classList.contains('wip-qty-input')) return;
+        const id = e.target.getAttribute('data-wip-id');
+        const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+        const w = appData.wipItems.find(x => x.id === id);
+        if (w) {
+          w.qty = val;
+          saveData();
+          const totalQty = appData.wipItems.reduce((s, item) => s + (parseInt(item.qty, 10) || 0), 0);
+          const lowCount = appData.wipItems.filter(item => (item.qty || 0) <= (item.minStock || 0)).length;
+          document.getElementById('wip-kpi-qty').textContent = formatNum(totalQty);
+          document.getElementById('wip-kpi-low').textContent = formatNum(lowCount);
+          const card = e.target.closest('.item-card');
+          if (card) card.classList.toggle('low-stock', w.qty <= (w.minStock || 0));
+        }
+      });
+
+      // Next Action & Handover Events
+      document.getElementById('btn-add-task').addEventListener('click', () => {
+        const text = document.getElementById('task-text').value.trim();
+        const proc = document.getElementById('task-proc').value;
+        const prio = document.getElementById('task-prio').value;
+        if (!text) { showToast(t('toastFillRequired')); return; }
+        appData.tasks.unshift({
+          id: 'tk_' + Date.now(),
+          text, proc, prio, status: 'todo', createdAt: Date.now()
+        });
+        saveData();
+        document.getElementById('task-text').value = '';
+        renderNext();
+        showToast(t('toastAdded'));
+      });
+
+      document.getElementById('tasks-list').addEventListener('click', (e) => {
+        const cyc = e.target.closest('[data-task-cycle]');
+        if (cyc) {
+          const id = cyc.getAttribute('data-task-cycle');
+          const tk = appData.tasks.find(x => x.id === id);
+          if (tk) {
+            tk.status = tk.status === 'todo' ? 'doing' : (tk.status === 'doing' ? 'done' : 'todo');
+            saveData(); renderNext();
+          }
+          return;
+        }
+        const del = e.target.closest('[data-task-del]');
+        if (del) {
+          const id = del.getAttribute('data-task-del');
+          appData.tasks = appData.tasks.filter(x => x.id !== id);
+          saveData(); renderNext(); showToast(t('toastDeleted'));
+        }
+      });
+
+      document.getElementById('btn-save-handover').addEventListener('click', () => {
+        const txt = document.getElementById('handover-note').value.trim();
+        if (txt) appData.handovers[uiState.selectedDate] = txt;
+        else delete appData.handovers[uiState.selectedDate];
+        saveData();
+        showToast(t('toastSaved'));
+      });
+
+      // Monthly Controls
+      document.getElementById('monthly-picker').addEventListener('change', (e) => {
+        if (e.target.value) { uiState.selectedMonth = e.target.value; renderMonthly(); }
+      });
+      document.getElementById('btn-prev-month').addEventListener('click', () => {
+        uiState.selectedMonth = shiftMonth(uiState.selectedMonth, -1); renderMonthly();
+      });
+      document.getElementById('btn-next-month').addEventListener('click', () => {
+        uiState.selectedMonth = shiftMonth(uiState.selectedMonth, 1); renderMonthly();
+      });
+      document.getElementById('btn-copy-monthly').addEventListener('click', () => copyText(buildMonthlyWhatsAppReport()));
+      document.getElementById('btn-export-csv').addEventListener('click', exportMonthlyCsv);
+      document.getElementById('monthly-table-body').addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-detail-item]');
+        if (row) openItemMonthlyDetail(row.getAttribute('data-detail-item'));
+      });
+
+      // Settings Events
+      document.getElementById('btn-save-operator').addEventListener('click', () => {
+        appData.operator = document.getElementById('operator-name').value.trim();
+        saveData(); showToast(t('toastSaved'));
+      });
+
+      document.getElementById('btn-save-targets').addEventListener('click', () => {
+        appData.targets.cutting = Math.max(0, parseInt(document.getElementById('tgt-cut-input').value, 10) || 0);
+        appData.targets.welding = Math.max(0, parseInt(document.getElementById('tgt-weld-input').value, 10) || 0);
+        appData.targets.finish = Math.max(0, parseInt(document.getElementById('tgt-fin-input').value, 10) || 0);
+        saveData(); renderDaily(); showToast(t('toastSaved'));
+      });
+
+      // Output Items CRUD
+      document.getElementById('btn-add-item').addEventListener('click', () => {
+        const inp = document.getElementById('new-item-input');
+        const name = inp.value.trim();
+        if (!name) { showToast(t('toastFillRequired')); return; }
+        appData.items.push({ id: 'item_' + Date.now(), name });
+        saveData(); inp.value = ''; renderSettings(); showToast(t('toastAdded'));
+      });
+
+      document.getElementById('manage-items-list').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-item]');
+        if (editBtn) {
+          const item = appData.items.find(i => i.id === editBtn.getAttribute('data-edit-item'));
+          if (!item) return;
+          openModal({
+            title: t('modalEditItem'),
+            bodyHTML: `<input type="text" id="m-edit-name" class="text-input" value="${escapeHTML(item.name)}" />`,
+            buttons: [
+              { label: t('cancel'), onClick: closeModal },
+              {
+                label: t('save'), className: 'btn-primary', onClick: () => {
+                  const v = document.getElementById('m-edit-name').value.trim();
+                  if (!v) { showToast(t('toastFillRequired')); return; }
+                  item.name = v; saveData(); closeModal(); renderSettings(); showToast(t('toastUpdated'));
+                }
+              }
+            ]
+          });
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-item]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del-item');
+          const item = appData.items.find(i => i.id === id);
+          if (!item) return;
+          openModal({
+            title: t('modalDeleteTitle'),
+            bodyHTML: `<p style="margin:0; font-size:0.9rem;"><strong>${escapeHTML(item.name)}</strong><br/>${escapeHTML(t('modalDeleteDesc'))}</p>`,
+            buttons: [
+              { label: t('cancel'), onClick: closeModal },
+              { label: t('del'), className: 'btn-danger', onClick: () => { appData.items = appData.items.filter(i => i.id !== id); saveData(); closeModal(); renderSettings(); showToast(t('toastDeleted')); } }
+            ]
+          });
+        }
+      });
+
+      document.getElementById('btn-restore-defaults').addEventListener('click', () => {
+        let added = 0;
+        const names = new Set(appData.items.map(i => i.name.toLowerCase()));
+        DEFAULT_ITEMS.forEach(d => {
+          if (!names.has(d.name.toLowerCase())) {
+            appData.items.push({ id: appData.items.some(i => i.id === d.id) ? 'item_' + Date.now() + added : d.id, name: d.name });
+            added++;
+          }
+        });
+        if (added > 0) { saveData(); renderSettings(); showToast(t('toastRestored')); }
+        else showToast(t('toastAlreadyExist'));
+      });
+
+      // WIP Items CRUD
+      document.getElementById('btn-add-wip').addEventListener('click', () => {
+        const name = document.getElementById('new-wip-name').value.trim();
+        const qty = Math.max(0, parseInt(document.getElementById('new-wip-qty').value, 10) || 0);
+        const minStock = Math.max(0, parseInt(document.getElementById('new-wip-min').value, 10) || 50);
+        if (!name) { showToast(t('toastFillRequired')); return; }
+        appData.wipItems.push({ id: 'wip_' + Date.now(), name, qty, minStock });
+        saveData();
+        document.getElementById('new-wip-name').value = '';
+        document.getElementById('new-wip-qty').value = '';
+        document.getElementById('new-wip-min').value = '';
+        renderSettings(); showToast(t('toastAdded'));
+      });
+
+      document.getElementById('manage-wip-list').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-wip]');
+        if (editBtn) {
+          const w = appData.wipItems.find(x => x.id === editBtn.getAttribute('data-edit-wip'));
+          if (!w) return;
+          openModal({
+            title: t('modalEditItem'),
+            bodyHTML: `
+              <div class="form-row"><label class="field-label">WIP Name</label><input type="text" id="m-wip-name" class="text-input" value="${escapeHTML(w.name)}" /></div>
+              <div class="form-row"><label class="field-label">Min Stock Alert</label><input type="number" id="m-wip-min" class="text-input" value="${w.minStock || 0}" /></div>
+            `,
+            buttons: [
+              { label: t('cancel'), onClick: closeModal },
+              {
+                label: t('save'), className: 'btn-primary', onClick: () => {
+                  const v = document.getElementById('m-wip-name').value.trim();
+                  if (!v) { showToast(t('toastFillRequired')); return; }
+                  w.name = v;
+                  w.minStock = Math.max(0, parseInt(document.getElementById('m-wip-min').value, 10) || 0);
+                  saveData(); closeModal(); renderSettings(); showToast(t('toastUpdated'));
+                }
+              }
+            ]
+          });
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-wip]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del-wip');
+          const w = appData.wipItems.find(x => x.id === id);
+          if (!w) return;
+          openModal({
+            title: t('modalDeleteTitle'),
+            bodyHTML: `<p style="margin:0; font-size:0.9rem;"><strong>${escapeHTML(w.name)}</strong><br/>${escapeHTML(t('modalDeleteDesc'))}</p>`,
+            buttons: [
+              { label: t('cancel'), onClick: closeModal },
+              { label: t('del'), className: 'btn-danger', onClick: () => { appData.wipItems = appData.wipItems.filter(x => x.id !== id); saveData(); closeModal(); renderSettings(); showToast(t('toastDeleted')); } }
+            ]
+          });
+        }
+      });
+
+      document.getElementById('btn-restore-wip-defaults').addEventListener('click', () => {
+        let added = 0;
+        const names = new Set(appData.wipItems.map(i => i.name.toLowerCase()));
+        DEFAULT_WIP_ITEMS.forEach(d => {
+          if (!names.has(d.name.toLowerCase())) {
+            appData.wipItems.push({ ...d, id: appData.wipItems.some(i => i.id === d.id) ? 'wip_' + Date.now() + added : d.id });
+            added++;
+          }
+        });
+        if (added > 0) { saveData(); renderSettings(); showToast(t('toastRestored')); }
+        else showToast(t('toastAlreadyExist'));
+      });
+
+      // Demo Data
+      document.getElementById('btn-load-demo').addEventListener('click', () => {
+        openModal({
+          title: t('modalDemoTitle'),
+          bodyHTML: `<p style="margin:0; font-size:0.9rem;">${escapeHTML(t('modalDemoDesc'))}</p>`,
+          buttons: [
+            { label: t('cancel'), onClick: closeModal },
+            {
+              label: t('confirm'), className: 'btn-primary', onClick: () => {
+                const today = getTodayStr();
+                const y1 = shiftDate(today, -1);
+                const ids = appData.items.slice(0, 4).map(i => i.id);
+                if (ids[0]) { setQty(today, ids[0], 'cutting', 220); setQty(today, ids[0], 'welding', 180); setQty(today, ids[0], 'finish', 150); }
+                if (ids[2]) { setQty(y1, ids[2], 'cutting', 160); setQty(y1, ids[2], 'welding', 160); setQty(y1, ids[2], 'finish', 145); }
+                if (ids[3]) { setQty(today, ids[3], 'cutting', 195); setQty(today, ids[3], 'welding', 140); setQty(today, ids[3], 'finish', 120); }
+
+                appData.rawLogs.unshift({
+                  id: 'raw_demo_' + Date.now(),
+                  date: today,
+                  spec: 'Ø48.3mm x 2.7mm x 6020mm',
+                  bundles: 15, pipes: 908, bent: 7,
+                  note: 'Cut 2000mm (1806), 1000mm (3), 500mm (3663)'
+                });
+                appData.rejects.unshift({
+                  id: 'rej_demo_' + Date.now(),
+                  date: today,
+                  proc: 'cutting',
+                  origSize: '500mm (OD48.3)',
+                  qty: 3,
+                  reason: 'End burr / short',
+                  resizeTo: '204.5mm',
+                  salvageQty: 6,
+                  status: 'done'
+                });
+                appData.rejects.unshift({
+                  id: 'rej_demo2_' + Date.now(),
+                  date: today,
+                  proc: 'cutting',
+                  origSize: '1000mm (OD48.3)',
+                  qty: 4,
+                  reason: 'Bent end',
+                  resizeTo: '500mm',
+                  salvageQty: 0,
+                  status: 'pending'
+                });
+                appData.tasks.unshift({
+                  id: 'tk_demo_' + Date.now(),
+                  text: 'Potong BP-OD38.0X2.7X1782MM (Stok tinggal 1 pcs)',
+                  proc: 'cutting', prio: 'high', status: 'todo', createdAt: Date.now()
+                });
+                appData.handovers[today] = 'Baki 3 bundle Ø48.3mm di rak mesin. Setting terakhir 500mm.';
+                if (!appData.operator) appData.operator = 'Hafizul';
+                saveData();
+                closeModal();
+                renderDaily(); renderWip(); renderNext(); renderMonthly(); renderSettings();
+                showToast(t('toastDemoLoaded'));
+              }
+            }
+          ]
+        });
+      });
+
+      // Export / Import JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = { app: 'ProdTrack Kilang', version: 2, exportedAt: new Date().toISOString(), data: appData };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ProdTrack_v2_Backup_${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(t('toastJsonExport'));
+      });
+
+      const importInput = document.getElementById('import-file-input');
+      document.getElementById('btn-import-json').addEventListener('click', () => { importInput.value = ''; importInput.click(); });
+      importInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const imp = parsed.data ? parsed.data : parsed;
+            if (!imp || !Array.isArray(imp.items)) throw new Error('Invalid');
+            const base = createDefaultData();
+            appData = {
+              operator: typeof imp.operator === 'string' ? imp.operator : '',
+              targets: imp.targets || base.targets,
+              items: imp.items,
+              wipItems: Array.isArray(imp.wipItems) ? imp.wipItems : base.wipItems,
+              records: imp.records || {},
+              rejects: Array.isArray(imp.rejects) ? imp.rejects : [],
+              rawLogs: Array.isArray(imp.rawLogs) ? imp.rawLogs : [],
+              tasks: Array.isArray(imp.tasks) ? imp.tasks : [],
+              handovers: imp.handovers || {}
+            };
+            saveData();
+            renderDaily(); renderWip(); renderNext(); renderMonthly(); renderSettings();
+            showToast(t('toastJsonImport'));
+          } catch (err) {
+            showToast(t('toastJsonError'));
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Double-Confirm Reset
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        openModal({
+          title: t('modalReset1Title'),
+          bodyHTML: `<p style="margin:0; font-size:0.9rem;">${escapeHTML(t('modalReset1Desc'))}</p>`,
+          buttons: [
+            { label: t('cancel'), onClick: closeModal },
+            {
+              label: t('resetStep1Btn'), className: 'btn-danger', onClick: () => {
+                openModal({
+                  title: t('modalReset2Title'),
+                  bodyHTML: `<p style="margin:0; font-size:0.9rem; color:var(--danger); font-weight:700;">${escapeHTML(t('modalReset2Desc'))}</p>`,
+                  buttons: [
+                    { label: t('cancel'), onClick: closeModal },
+                    {
+                      label: t('resetStep2Btn'), className: 'btn-danger', onClick: () => {
+                        appData = createDefaultData();
+                        saveData();
+                        closeModal();
+                        renderDaily(); renderWip(); renderNext(); renderMonthly(); renderSettings();
+                        showToast(t('toastResetDone'));
+                      }
+                    }
+                  ]
+                });
+              }
+            }
+          ]
+        });
+      });
+
+      /* ==========================================================
+         14. INITIALIZE
+         ========================================================== */
+      loadStorage();
+      applyTheme();
+      applyLanguage();
+      updateNavBadges();
+      renderDaily();
+      renderWip();
+      renderNext();
+      renderMonthly();
+      renderSettings();
+      runCutCalculator();
+    })();
+  </script>
+</body>
+</html>
